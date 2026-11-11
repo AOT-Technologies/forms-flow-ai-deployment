@@ -2,6 +2,44 @@
 
 Mark  items as `Added`, `Changed`, `Fixed`, `Removed`, `Untested Features`, `Upcoming Features`, `Known Issues`
 
+## Unreleased - Enterprise Edition
+
+Security hardening of the Keycloak setup. It needs the images of the matching formsflow.ai release: with older
+images, webapi looks for a `forms-flow-webapi` client that their realm does not have.
+
+`Added`
+
+* `scripts/init-secrets.sh` and `scripts/init-secrets.ps1` generate one secret per Keycloak client into
+  `docker-compose/.env`. They fill only empty values, so they are safe to run again. The installers call them.
+* New variables: `KEYCLOAK_WEBAPI_CLIENT_SECRET`, `KEYCLOAK_GATEWAY_CLIENT_SECRET`, `KEYCLOAK_MCP_CLIENT_SECRET`,
+  `KEYCLOAK_ADMIN_CLIENT_SECRET`, `KEYCLOAK_TENANT_BPM_CLIENT_SECRET`, `KEYCLOAK_WEBAPI_CLIENT_ID`,
+  `FORMSFLOW_WEB_URL`, `FORMSFLOW_BPM_URL`, `FORMSFLOW_ANALYTICS_URL`.
+* Keycloak does not start with a missing or published client secret, or with a public URL that is missing or
+  still a placeholder.
+* A CI check fails when a published client secret is added to a file again.
+
+`Changed`
+
+* No client secret has a default any more. `docker compose` stops with a message when one is missing.
+* webapi logs in as `forms-flow-webapi` and MCP as `forms-flow-mcp`; `forms-flow-bpm` is used by Camunda only.
+* Keycloak takes the redirect URIs of the login clients from `FORMSFLOW_WEB_URL`, `FORMSFLOW_BPM_URL` and
+  `FORMSFLOW_ANALYTICS_URL`. Open the web app at the address in `FORMSFLOW_WEB_URL`: a login that starts from
+  another address, for example `localhost` in place of the IP address, is refused.
+* The installers keep the client secrets of an earlier run when they recreate `.env`.
+* Keycloak image upgraded to 26.7.2. The admin user is passed as `KC_BOOTSTRAP_ADMIN_USERNAME` and
+  `KC_BOOTSTRAP_ADMIN_PASSWORD`; the names in `.env` are unchanged.
+* `docker-compose/.env` is ignored by git.
+
+`Known Issues`
+
+* Community Edition is not hardened yet. Its Keycloak image still ships one shared client with a published
+  secret, so the installer keeps that setup for it and prints a warning.
+* Keycloak keeps its data inside its container: the `DB_*` variables of the Keycloak service are not read by
+  Keycloak 26. Users and realm changes are lost whenever the container is created again, for example on an
+  upgrade. This was already so before this release.
+* An installation whose Keycloak data must survive needs the migration in the formsflow.ai repository:
+  `forms-flow-idm/migration/SECURE_REALM.md`.
+
 ## 8.2.0 - 10-5-2026 - Enterprise Edition
 
 `Added`
