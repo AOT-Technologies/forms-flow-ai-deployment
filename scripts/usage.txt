@@ -39,6 +39,11 @@ The following questionnaire will be asked during the formsflow.ai installation, 
    (To get this key, open the running Redash console at http://<ip>:7001 in your browser, create an admin account, and copy the API key from Settings -> API Key.)
 
 This file can be run multiple times; it will update the configuration and recreate the .env file.
+The Keycloak client secrets are generated on the first run and kept on every later run, because Keycloak
+creates its realm only once. The web app must be opened at the address the installer prints: Keycloak
+refuses a login that starts from another address (for example localhost in place of the IP address).
+
+Community Edition: its Keycloak image still ships a published client secret; the installer says so.
 
 
 /uninstall

@@ -2,3 +2,5 @@
 docker-compose/mongodb/data/*
 docker-compose/.DS_Store
 docker-compose/postgres/*
+# Holds the generated client secrets of this installation
+docker-compose/.env
