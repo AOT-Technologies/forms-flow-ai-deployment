@@ -15,7 +15,7 @@ services:
       - formsflow
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.6.2
+    image: quay.io/keycloak/keycloak:26.7.2
     restart: always
     container_name: keycloak
     volumes:
@@ -37,18 +37,51 @@ services:
             mv -f /opt/keycloak/data/import/formsflow-ai-realm.json /opt/keycloak/data/import/forms-flow-ai-realm.json
           fi
         fi
+        # Refuse to start with a client secret that is missing or was published in an earlier release.
+        # Keycloak keeps the text of an unset $${NAME} placeholder as the secret, so without this check
+        # every installation that forgets a variable would share one secret.
+        if [ "$${FORMSFLOW_EDITION:-ee}" = "ce" ]; then
+          echo "WARNING: Community Edition: the realm in this image still has a published client secret." >&2
+        else
+          for name in KEYCLOAK_BPM_CLIENT_SECRET KEYCLOAK_WEBAPI_CLIENT_SECRET KEYCLOAK_GATEWAY_CLIENT_SECRET KEYCLOAK_MCP_CLIENT_SECRET; do
+            case "$${!name:-}" in
+              "")
+                echo "ERROR: $$name is not set. Run scripts/init-secrets and start again." >&2
+                exit 1 ;;
+              e4bdbd25-1467-4f7f-b993-bc4b1944c943|786001d6-68a8-4519-903c-bc5b5a870d68)
+                echo "ERROR: $$name is a client secret that was published in an earlier release." >&2
+                echo "       Empty it in .env and run scripts/init-secrets." >&2
+                exit 1 ;;
+            esac
+          done
+          # The realm builds its redirect URIs from these. Keycloak stops on a bad one without naming it.
+          for name in FORMSFLOW_WEB_URL FORMSFLOW_BPM_URL FORMSFLOW_ANALYTICS_URL MCP_OIDC_BASE_URL; do
+            value="$${!name:-}"
+            value="$${value%/}"
+            if [[ ! "$$value" =~ ^https?://[^*{}[:space:]]+$$ ]]; then
+              echo "ERROR: $$name must be a public http(s) URL of this installation, with no wildcard. Got: '$$value'" >&2
+              echo "       Set it in .env (replace {your-ip-address} with the real host)." >&2
+              exit 1
+            fi
+            export "$$name=$$value"
+          done
+        fi
         START_MODE=$${KEYCLOAK_START_MODE:-start-dev}
         HTTP_PATH=$${KEYCLOAK_HTTP_PATH:-/auth}
         exec /opt/keycloak/bin/kc.sh $$START_MODE --import-realm --http-relative-path $$HTTP_PATH
     environment:
+      # Keycloak 26 does not read the DB_* variables below: it keeps its data in a file inside this
+      # container, so the realm is imported again whenever the container is created.
       - DB_VENDOR=POSTGRES
       - DB_ADDR=keycloak-db
       - DB_PORT=5432
       - DB_DATABASE=${KEYCLOAK_JDBC_DB:-keycloak}
       - DB_USER=${KEYCLOAK_JDBC_USER-admin}
       - DB_PASSWORD=${KEYCLOAK_JDBC_PASSWORD:-changeme}
-      - KEYCLOAK_ADMIN=${KEYCLOAK_ADMIN_USER:-admin}
-      - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD:-changeme}
+      - KC_BOOTSTRAP_ADMIN_USERNAME=${KEYCLOAK_ADMIN_USER:-admin}
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD:-changeme}
+      # "ce" turns the client secret check off: the Community Edition realm is not hardened yet.
+      - FORMSFLOW_EDITION=${EDITION:-ee}
       - KEYCLOAK_START_MODE=${KEYCLOAK_START_MODE:-start-dev}
       - KEYCLOAK_HTTP_PATH=${KEYCLOAK_HTTP_PATH:-/auth}
       # The imported realm holds ${NAME} placeholders. Keycloak fills them in from these variables, once,

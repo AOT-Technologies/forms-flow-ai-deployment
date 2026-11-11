@@ -353,26 +353,6 @@ if "!EDITION!"=="ee" (
 ) else (
     set "WEBAPI_CLIENT_ID=forms-flow-bpm"
 )
-REM A Keycloak database from an earlier installation keeps its old realm and old secret.
-set "HAS_KEYCLOAK_DATA="
-if exist "!DOCKER_COMPOSE_DIR!\postgres\keycloak\*" (
-    for /f %%F in ('dir /b /a "!DOCKER_COMPOSE_DIR!\postgres\keycloak" 2^>nul') do set "HAS_KEYCLOAK_DATA=1"
-)
-if "!EDITION!"=="ee" if defined HAS_KEYCLOAK_DATA if not defined KEPT_KEYCLOAK_WEBAPI_CLIENT_SECRET (
-    echo.
-    echo WARNING: Keycloak already has data in !DOCKER_COMPOSE_DIR!\postgres\keycloak, but this
-    echo installation has no generated client secrets yet. Keycloak never changes an existing realm, so
-    echo the services would not be able to log in with new secrets.
-    echo   - To keep the data: migrate the realm first with secure_realm.py
-    echo     ^(forms-flow-ai-ee, forms-flow-idm/migration/SECURE_REALM.md^).
-    echo   - To start fresh: run the uninstall script first. It removes the data.
-    set /p "continueExisting=Continue anyway? [y/n] "
-    if /i not "!continueExisting!"=="y" (
-        echo Installation cancelled.
-        pause
-        exit /b 0
-    )
-)
 
 REM --- Create .env file ---
 echo Creating .env file...

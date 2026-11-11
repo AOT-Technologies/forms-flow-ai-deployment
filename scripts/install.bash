@@ -396,21 +396,6 @@ kept_secret() {
 }
 if [ "$EDITION" == "ee" ]; then
     WEBAPI_CLIENT_ID="forms-flow-webapi"
-    # A Keycloak database from an earlier installation keeps its old realm and old secret.
-    if [ -n "$(ls -A "$DOCKER_COMPOSE_DIR/postgres/keycloak" 2>/dev/null)" ] && [ -z "$(kept_secret KEYCLOAK_WEBAPI_CLIENT_SECRET)" ]; then
-        echo ""
-        echo "WARNING: Keycloak already has data in $DOCKER_COMPOSE_DIR/postgres/keycloak, but this"
-        echo "installation has no generated client secrets yet. Keycloak never changes an existing realm, so"
-        echo "the services would not be able to log in with new secrets."
-        echo "  - To keep the data: migrate the realm first with secure_realm.py"
-        echo "    (forms-flow-ai-ee, forms-flow-idm/migration/SECURE_REALM.md)."
-        echo "  - To start fresh: run the uninstall script first. It removes the data."
-        read -p "Continue anyway? [y/n] " continueExisting
-        if [ "$continueExisting" != "y" ]; then
-            echo "Installation cancelled."
-            exit 0
-        fi
-    fi
 else
     WEBAPI_CLIENT_ID="forms-flow-bpm"
 fi
