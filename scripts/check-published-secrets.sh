@@ -15,7 +15,10 @@ ALLOWLIST="scripts/published-secrets-allowlist.txt"
 PUBLISHED=(
   "e4bdbd25-1467-4f7f-b993-bc4b1944c943"   # forms-flow-ai realm, installer and Helm chart default
   "786001d6-68a8-4519-903c-bc5b5a870d68"   # multi-tenant realm and admin API sample.env default
+  "giert989jkwrgb@DR55"                    # WEBSOCKET_ENCRYPT_KEY default (Compose, installers, sample.env)
 )
+# The Helm chart's old websocket key default, FormsFlow.AI, is not checked here: the product name is
+# written that way in ordinary text.
 
 patterns=()
 for value in "${PUBLISHED[@]}"; do patterns+=(-e "$value"); done
