@@ -5,9 +5,14 @@
 # ============================================
 # Modify these tags for testing alpha/beta versions
 CE_VERSION="v8.0.0-alpha"
-EE_VERSION="v8.3.0"
-FORMS_VERSION="v8.3.0"
-MCP_VERSION="v8.2.0"
+EE_VERSION="v8.4.0"
+FORMS_VERSION="v8.4.0"
+MCP_VERSION="v8.4.0"
+# Analytics (Redash) image per edition (Enterprise Edition uses formsflow/redash-ee from v8.4.0)
+CE_REDASH_IMAGE="formsflow/redash"
+CE_REDASH_TAG="24.04.0"
+EE_REDASH_IMAGE="formsflow/redash-ee"
+EE_REDASH_TAG="v8.4.0"
 
 # Docker registry configuration
 DOCKER_REGISTRY="docker.io"  # Change if using a different registry
@@ -298,8 +303,14 @@ if [ -z "$COMPOSE_FILE" ]; then
 fi
 
 # --- Set Documents API tag and Chrome driver path based on architecture ---
+# Enterprise Edition (v8.4.0+) publishes one multi-arch documents image under the version tag;
+# the separate <version>-arm64 tag is only used by the Community Edition.
 if [ "$ARCH" == "arm64" ]; then
-    DOCUMENTS_API_TAG="${IMAGE_TAG}-arm64"
+    if [ "$EDITION" == "ee" ]; then
+        DOCUMENTS_API_TAG="$IMAGE_TAG"
+    else
+        DOCUMENTS_API_TAG="${IMAGE_TAG}-arm64"
+    fi
     CHROME_DRIVER_PATH="/usr/bin/chromedriver"
 else
     DOCUMENTS_API_TAG="$IMAGE_TAG"
@@ -366,8 +377,24 @@ fi
 # --- Set image names based on edition ---
 if [ "$EDITION" == "ee" ]; then
     IMAGE_SUFFIX="-ee"
+    REDASH_IMAGE="$EE_REDASH_IMAGE"
+    REDASH_TAG="$EE_REDASH_TAG"
+    # Form Governance is off when unset (v8.4.0+); keep it available for the Enterprise Edition
+    ENABLE_FORM_GOVERNANCE="true"
 else
     IMAGE_SUFFIX=""
+    REDASH_IMAGE="$CE_REDASH_IMAGE"
+    REDASH_TAG="$CE_REDASH_TAG"
+    ENABLE_FORM_GOVERNANCE="false"
+fi
+
+# --- Generate the websocket encryption key ---
+# Shared by forms-flow-web, forms-flow-bpm and forms-flow-process-gateway. The compose file
+# has no built-in value (v8.4.0+), so every install gets its own random key.
+if command -v openssl &>/dev/null; then
+    WEBSOCKET_ENCRYPT_KEY=$(openssl rand -hex 16)
+else
+    WEBSOCKET_ENCRYPT_KEY=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')
 fi
 
 # --- Set microfrontend URLs based on edition ---
@@ -409,15 +436,17 @@ IMAGE_TAG=$IMAGE_TAG
 FORMS_TAG=$FORMS_VERSION
 DOCUMENTS_API_TAG=$DOCUMENTS_API_TAG
 MCP_TAG=$MCP_VERSION
+REDASH_IMAGE=$REDASH_IMAGE
+REDASH_TAG=$REDASH_TAG
 
 # Microfrontend URLs (Commented out by default - uncomment in docker-compose if needed)
-MF_FORMSFLOW_WEB_URL=https://forms-flow-microfrontends.aot-technologies.com/$MF_WEB_PATH@v8.3.0/forms-flow-web.gz.js
-MF_FORMSFLOW_NAV_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-nav@v8.3.0/forms-flow-nav.gz.js
-MF_FORMSFLOW_SERVICE_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-service@v8.3.0/forms-flow-service.gz.js
-MF_FORMSFLOW_COMPONENTS_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-components@v8.3.0/forms-flow-components.gz.js
-MF_FORMSFLOW_ADMIN_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-admin@v8.3.0/forms-flow-admin.gz.js
-MF_FORMSFLOW_REVIEW_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-review@v8.3.0/forms-flow-review.gz.js
-MF_FORMSFLOW_SUBMISSIONS_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-submissions@v8.3.0/forms-flow-submissions.gz.js
+MF_FORMSFLOW_WEB_URL=https://forms-flow-microfrontends.aot-technologies.com/$MF_WEB_PATH@v8.4.0/forms-flow-web.gz.js
+MF_FORMSFLOW_NAV_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-nav@v8.4.0/forms-flow-nav.gz.js
+MF_FORMSFLOW_SERVICE_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-service@v8.4.0/forms-flow-service.gz.js
+MF_FORMSFLOW_COMPONENTS_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-components@v8.4.0/forms-flow-components.gz.js
+MF_FORMSFLOW_ADMIN_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-admin@v8.4.0/forms-flow-admin.gz.js
+MF_FORMSFLOW_REVIEW_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-review@v8.4.0/forms-flow-review.gz.js
+MF_FORMSFLOW_SUBMISSIONS_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-submissions@v8.4.0/forms-flow-submissions.gz.js
 
 # Database Configuration
 KEYCLOAK_JDBC_DB=keycloak
@@ -467,7 +496,7 @@ LANGUAGE=en
 NODE_ENV=production
 
 # Security
-WEBSOCKET_ENCRYPT_KEY=giert989jkwrgb@DR55
+WEBSOCKET_ENCRYPT_KEY=$WEBSOCKET_ENCRYPT_KEY
 FORMIO_JWT_SECRET=---- change me now ---
 FORM_EMBED_JWT_SECRET=f6a69a42-7f8a-11ed-a1eb-0242ac120002
 
@@ -487,11 +516,42 @@ ENABLE_DASHBOARDS_MODULE=true
 ENABLE_PROCESSES_MODULE=true
 ENABLE_APPLICATIONS_MODULE=true
 ENABLE_APPLICATIONS_ACCESS_PERMISSION_CHECK=false
+ENABLE_FORM_GOVERNANCE=$ENABLE_FORM_GOVERNANCE
 
 # AI Configuration
 AI_FORM_GENERATION_LIMIT_TRIAL=10
 AI_FORM_GENERATION_LIMIT_PAID=100
 AI_BUILDER_QUOTA_TIMEZONE=America/Toronto
+
+# AI Submission Assistant (Enterprise Edition)
+# To turn it on: set SUBMISSION_AI_ASSISTANT_ENABLED=true, OPENAI_API_KEY and an S3 bucket,
+# then recreate forms-flow-web and forms-flow-ai-assistant.
+SUBMISSION_AI_ASSISTANT_ENABLED=false
+AI_ASSISTANT_URL=http://$ip_add:5007
+AI_PRIVACY_NOTICE_LEN=300
+OPENAI_API_KEY=
+AI_ASSISTANT_DB_USER=postgres
+AI_ASSISTANT_DB_PASSWORD=changeme
+AI_ASSISTANT_DB_NAME=aiassistant
+AI_ASSISTANT_S3_BUCKET=ai-assistant
+AI_ASSISTANT_S3_REGION=us-east-1
+
+# App Branding - logo storage (Enterprise Edition)
+# Logo upload needs ASSETS_S3_BUCKET and ASSETS_S3_PUBLIC_BASE_URL; display name and button shape work without them.
+ASSETS_S3_BUCKET=
+ASSETS_S3_REGION=us-east-1
+ASSETS_S3_ENDPOINT_URL=
+ASSETS_S3_PUBLIC_BASE_URL=
+
+# Offline Form Submission (Enterprise Edition)
+# Off by default. The server queue runs only with: docker compose --profile offline-queue
+# (see the "Offline Submission" section of sample.env for the required keys).
+OFFLINE_ENABLED=false
+OFFLINE_AUTO_SYNC_ENABLED=false
+OFFLINE_BUNDLES_ENABLED=false
+OFFLINE_SUPPORT_EMAIL=support@formsflow.ai
+OFFLINE_EDGE_URL=
+CAMUNDA_BPM_HISTORY_LEVEL=none
 
 # Formio Configuration
 FORMIO_ROOT_EMAIL=admin@example.com
@@ -522,6 +582,8 @@ CONFIGURE_LOGS=true
 API_LOG_ROTATION_WHEN=d
 API_LOG_ROTATION_INTERVAL=1
 API_LOG_BACKUP_COUNT=7
+# Structured logging: json (default) or console for readable text
+LOG_FORMAT=json
 DATE_FORMAT=DD-MM-YY
 TIME_FORMAT=hh:mm:ss A
 USER_NAME_DISPLAY_CLAIM=preferred_username
@@ -538,12 +600,14 @@ MCP_HOST_PORT=5050
 MCP_FORWARDED_ALLOW_IPS=*
 MCP_FORMSFLOW_API_URL=http://forms-flow-webapi:5000
 MCP_API_TIMEOUT=30
-MCP_OIDC_BASE_URL=http://localhost:5050/mcp-protocol
-MCP_OIDC_ISSUER_URL=http://localhost:5050/mcp-protocol
+MCP_OIDC_BASE_URL=http://localhost:5050
+MCP_OIDC_ISSUER_URL=http://localhost:5050
 MCP_OIDC_REDIRECT_PATH=/oauth/callback
 MCP_OIDC_SCOPES=openid
 MCP_OIDC_VERIFY_ID_TOKEN=true
 MCP_OIDC_REQUIRE_CONSENT=false
+MCP_TOKEN_AUDIENCE=forms-flow-bpm,forms-flow-web
+MCP_RATE_LIMIT_PER_MINUTE=30
 MCP_FORMIO_URL=http://forms-flow-forms:3001
 MCP_GRAPHQL_API_URL=http://forms-flow-data-layer:8000/queries
 MCP_FORMSFLOW_PUBLIC_BASE_URL=http://$ip_add:3000
@@ -721,7 +785,7 @@ echo "***********************************************"
 echo "Starting core services..."
 SERVICES_TO_START="keycloak keycloak-db keycloak-customizations forms-flow-forms-db forms-flow-webapi forms-flow-webapi-db forms-flow-bpm forms-flow-bpm-db forms-flow-forms forms-flow-documents-api forms-flow-data-layer forms-flow-web redis"
 if [ "$EDITION" == "ee" ]; then
-    SERVICES_TO_START="$SERVICES_TO_START forms-flow-mcp forms-flow-process-gateway"
+    SERVICES_TO_START="$SERVICES_TO_START forms-flow-mcp forms-flow-process-gateway forms-flow-ai-assistant-db forms-flow-ai-assistant"
 fi
 $COMPOSE_COMMAND -p formsflow-ai -f "$COMPOSE_FILE" up -d $SERVICES_TO_START
 
@@ -753,6 +817,7 @@ echo "  - BPM:           http://$ip_add:8000"
 if [ "$EDITION" == "ee" ]; then
     echo "  - Process Gateway: http://$ip_add:8500"
     echo "  - MCP Server:    http://$ip_add:5050"
+    echo "  - AI Assistant:  http://$ip_add:5007 (off until SUBMISSION_AI_ASSISTANT_ENABLED=true and OPENAI_API_KEY are set)"
 fi
 if [ "$analytics" == "1" ]; then
     echo "  - Analytics:     http://$ip_add:7001"

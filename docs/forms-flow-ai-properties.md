@@ -23,7 +23,7 @@ Variable name (Docker-compose) | Variable name (Docker) | Descreption | Default 
 `FORMIO_ROOT_PASSWORD`|`ROOT_PASSWORD `|forms-flow-forms admin password|`changeme`
 `WEBSOCKET_SECURITY_ORIGIN` :triangular_flag_on_post:| |Camunda task event streaming, for multiple origins you can separate them using a comma| `http://{your-ip-address}:3000`
 `WEBSOCKET_MESSAGE_TYPE`| |Camunda task event streaming. Message type|`TASK_EVENT`
-`WEBSOCKET_ENCRYPT_KEY`|`REACT_APP_WEBSOCKET_ENCRYPT_KEY `|Camunda task event streaming. AES encryption of token|`giert989jkwrgb@DR55`
+`WEBSOCKET_ENCRYPT_KEY`:triangular_flag_on_post:|`REACT_APP_WEBSOCKET_ENCRYPT_KEY `|Camunda task event streaming. AES encryption of token. Required from v8.4.0: forms-flow-web, forms-flow-bpm and forms-flow-process-gateway have no built-in value. The install scripts generate a random key|`must be set`
 `MULTI_TENANCY_ENABLED`|`enableMultiTenancy `|Multi tenancy enabled flag for the environment|`true/false`
 `FORMSFLOW_ADMIN_URL`|` formsFlowinUrAdml`|Only needed if multi tenancy is enabled|`http://{your-ip-address}:5001/`
 `APP_SECURITY_ORIGIN`| |CORS setup, for multiple origins you can separate them using a comma| `*`
@@ -67,4 +67,26 @@ Variable name (Docker-compose) | Variable name (Docker) | Descreption | Default 
 `PROCESS_GATEWAY_LOG_LEVEL`|`LOG_LEVEL`|Log level for the process gateway|`INFO`
 `PROCESS_GATEWAY_FORWARDED_ALLOW_IPS`|`FORWARDED_ALLOW_IPS`|Trusted proxy IPs for forwarded headers in the process gateway|`*`
 `MCP_GRAPHQL_API_URL`|`GRAPHQL_API_URL`|forms-flow-data-layer GraphQL endpoint used by the MCP `analyze_submissions` tool|`http://forms-flow-data-layer:8000/queries`
-`MCP_FORMSFLOW_PUBLIC_BASE_URL`|`FORMSFLOW_PUBLIC_BASE_URL`|Public formsflow web URL used by the MCP `analyze_submissions` tool|`http://{your-ip-address}:3000`
+`MCP_FORMSFLOW_PUBLIC_BASE_URL`|`FORMSFLOW_PUBLIC_BASE_URL`|Public formsflow web URL used by the MCP `analyze_submissions` tool and the form preview links. Falls back to `WEBSOCKET_SECURITY_ORIGIN` when unset|`http://{your-ip-address}:3000`
+`MCP_OIDC_BASE_URL`|`MCP_OIDC_BASE_URL`|Public URL of the MCP server, no path suffix (v8.4.0 removed `/mcp-protocol`). Keycloak redirect URI is `{MCP_OIDC_BASE_URL}/oauth/callback`|`http://localhost:5050`
+`MCP_TOKEN_AUDIENCE`|`MCP_TOKEN_AUDIENCE`|Keycloak clients whose tokens may call role-gated MCP tools, comma-separated. Unset accepts any client in the realm|`forms-flow-bpm,forms-flow-web` (install scripts)
+`MCP_ENV`|`MCP_ENV`|`production` makes the MCP server refuse to start while secrets hold sample defaults or `MCP_TOKEN_AUDIENCE` is unset|`development`
+`MCP_RATE_LIMIT_PER_MINUTE`|`MCP_RATE_LIMIT_PER_MINUTE`|MCP requests a minute per caller (then `429`)|`30`
+`MCP_CORS_ALLOWED_ORIGINS`|`MCP_CORS_ALLOWED_ORIGINS`|Allowed CORS origins for the MCP server, comma-separated|`*`
+`ENABLE_FORM_GOVERNANCE`|`REACT_APP_ENABLE_FORM_GOVERNANCE`|Makes Form Governance (governed content) available (Enterprise Edition, v8.4.0+). Off when unset|`false` (`true` for the Enterprise Edition install)
+`SUBMISSION_AI_ASSISTANT_ENABLED`|`REACT_APP_SUBMISSION_AI_ASSISTANT_ENABLED`|Shows the AI submission assistant in the web app (Enterprise Edition, v8.4.0+)|`false`
+`AI_ASSISTANT_URL`|`REACT_APP_AI_ASSISTANT_URL`|URL the browser uses to reach forms-flow-ai-assistant|`http://{your-ip-address}:5007`
+`AI_PRIVACY_NOTICE_LEN`|`REACT_APP_AI_PRIVACY_NOTICE_LEN`|Longest AI privacy notice an organization can write (characters)|`300`
+`OPENAI_API_KEY`:triangular_flag_on_post:|`OPENAI_API_KEY`|OpenAI API key for forms-flow-ai-assistant. Required to turn the assistant on|
+`AI_ASSISTANT_DB_USER` / `AI_ASSISTANT_DB_PASSWORD` / `AI_ASSISTANT_DB_NAME`|`DATABASE_USERNAME` / `DATABASE_PASSWORD` / `DATABASE_NAME`|forms-flow-ai-assistant database (`pgvector/pgvector:pg16`, its own container)|`postgres` / `changeme` / `aiassistant`
+`AI_ASSISTANT_S3_BUCKET` / `AI_ASSISTANT_S3_REGION`|`AI_ASSISTANT_S3_BUCKET` / `AI_ASSISTANT_S3_REGION`|Private S3 bucket for the assistant's context documents. Access is by the host's AWS role|`ai-assistant` / `us-east-1`
+`ASSETS_S3_BUCKET`|`ASSETS_S3_BUCKET`|S3 bucket for App Branding logos. Logo upload is off without it and `ASSETS_S3_PUBLIC_BASE_URL`|
+`ASSETS_S3_REGION`|`ASSETS_S3_REGION`|Region of the assets bucket|`us-east-1`
+`ASSETS_S3_ENDPOINT_URL`|`ASSETS_S3_ENDPOINT_URL`|Only for S3-compatible stores (not AWS)|
+`ASSETS_S3_PUBLIC_BASE_URL`|`ASSETS_S3_PUBLIC_BASE_URL`|Base URL browsers use to load assets (for example a CloudFront URL)|
+`LOG_FORMAT`|`LOG_FORMAT`|Structured log format for the API, documents, BPM, process gateway, data layer, MCP and AI assistant: `json`, `console` or `auto`|`json`
+`ENVIRONMENT`|`ENVIRONMENT`|Environment name written in every log line: `development`, `qa`, `trial` or `production`|`production`
+`OFFLINE_ENABLED`|`REACT_APP_OFFLINE_ENABLED` / `OFFLINE_ENABLED`|Allows offline form submission on this installation (Enterprise Edition, v8.4.0+). Needs the `offline-queue` profile and `OFFLINE_EDGE_URL`. See the Offline Submission section of `sample.env` for every offline variable|`false`
+`OFFLINE_EDGE_URL`|`REACT_APP_OFFLINE_EDGE_URL`|Address devices send offline forms to (the offline edge, `forms-flow-edge-ee`)|`http://localhost:8443`
+`CAMUNDA_BPM_HISTORY_LEVEL`|`CAMUNDA_BPM_HISTORY_LEVEL`|Camunda history level. Use `audit` or `full` with the offline queue|`none`
+`REDASH_IMAGE` / `REDASH_TAG`| |Analytics (Redash) image. Enterprise Edition: `formsflow/redash-ee` / `v8.4.0`|`formsflow/redash` / `24.04.0`
