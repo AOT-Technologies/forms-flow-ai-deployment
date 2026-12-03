@@ -90,7 +90,7 @@ services:
       - REACT_APP_KEYCLOAK_CLIENT=${KEYCLOAK_WEB_CLIENT_ID:-forms-flow-web}
       - REACT_APP_WEB_BASE_URL=${FORMSFLOW_API_URL}
       - REACT_APP_BPM_URL=${BPM_API_URL}
-      - REACT_APP_WEBSOCKET_ENCRYPT_KEY=${WEBSOCKET_ENCRYPT_KEY:-giert989jkwrgb@DR55}
+      - REACT_APP_WEBSOCKET_ENCRYPT_KEY=${WEBSOCKET_ENCRYPT_KEY:?WEBSOCKET_ENCRYPT_KEY is required. Set a unique random value in .env (e.g. openssl rand -hex 32)}
       - REACT_APP_KEYCLOAK_URL_REALM=${KEYCLOAK_URL_REALM:-forms-flow-ai}
       - REACT_APP_KEYCLOAK_URL=${KEYCLOAK_URL}
       - REACT_APP_APPLICATION_NAME=${APPLICATION_NAME:-formsflow.ai}
@@ -178,7 +178,7 @@ services:
       - APP_SECURITY_ORIGIN=${APP_SECURITY_ORIGIN:-*}
       - WEBSOCKET_SECURITY_ORIGIN=${WEBSOCKET_SECURITY_ORIGIN}
       - WEBSOCKET_MESSAGE_TYPE=${WEBSOCKET_MESSAGE_TYPE:-TASK_EVENT}
-      - WEBSOCKET_ENCRYPT_KEY=${WEBSOCKET_ENCRYPT_KEY:-giert989jkwrgb@DR55}
+      - WEBSOCKET_ENCRYPT_KEY=${WEBSOCKET_ENCRYPT_KEY:?WEBSOCKET_ENCRYPT_KEY is required. Set a unique random value in .env (e.g. openssl rand -hex 32)}
       - DATA_BUFFER_SIZE=${DATA_BUFFER_SIZE:-2}
       - IDENTITY_PROVIDER_MAX_RESULT_SIZE=${IDENTITY_PROVIDER_MAX_RESULT_SIZE:-250}
       - CUSTOM_SUBMISSION_URL=${CUSTOM_SUBMISSION_URL}
@@ -228,7 +228,8 @@ services:
       - formsflow
 
   redis:
-    image: "redis:alpine"
+    # Pinned to Redis 7.2.x, the last BSD-3-Clause line. Redis 8.x (redis:alpine/latest) is AGPL/RSAL/SSPL.
+    image: "redis:7.2.17-alpine"
     ports:
       - "6379:6379"
     networks:

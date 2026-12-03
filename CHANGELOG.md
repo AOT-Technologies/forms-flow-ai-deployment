@@ -2,6 +2,36 @@
 
 Mark  items as `Added`, `Changed`, `Fixed`, `Removed`, `Untested Features`, `Upcoming Features`, `Known Issues`
 
+## 7.3.1 - 2026-11-20
+
+Security release. Images are tagged `v7.3.1`. See the [formsflow.ai 7.3.1 changelog](https://github.com/AOT-Technologies/forms-flow-ai/blob/release/7.3.1/CHANGELOG.md) for the application fixes.
+
+`Modified`
+
+* Updated the `docker-compose.yml` and `docker-compose-arm64.yml` images to `v7.3.1`: `keycloak-customizations`, `forms-flow-web`, `forms-flow-bpm`, `forms-flow-webapi`, `forms-flow-documents-api` and `forms-flow-data-layer`
+* `docker-compose-arm64.yml` uses `formsflow/forms-flow-documents-api:v7.3.1` instead of the separate `-arm64` tag; all 7.3.1 images are published for amd64 and arm64
+* Updated the micro-frontend URLs in the compose files and `sample.env` to `v7.3.1`
+* Pinned the bundled Redis to `redis:7.2.17-alpine` (BSD-3-Clause) in all compose files. The unpinned `redis:alpine` now resolves to Redis 8.x, which is licensed under AGPL, RSAL or SSPL
+
+`Fixed`
+
+* Removed the default `WEBSOCKET_ENCRYPT_KEY` from the compose files, `sample.env` and `docs/forms-flow-ai-properties.md`; Docker Compose now refuses to start without it
+* Removed the default `REDASH_COOKIE_SECRET` and `REDASH_SECRET_KEY` from `sample.env`; `analytics-docker-compose.yml` now refuses to start without them
+* `install.bash` and `install.bat` generate random values for `WEBSOCKET_ENCRYPT_KEY`, `REDASH_COOKIE_SECRET` and `REDASH_SECRET_KEY` instead of writing the old public defaults. Values from an earlier installation's `.env` are reused, except the old defaults
+* `install.bash` now writes `WEBSOCKET_ENCRYPT_KEY` to `.env`, so later `docker compose` commands work
+
+*Upgrade notes:*
+
+* Set `WEBSOCKET_ENCRYPT_KEY` in `.env` before `docker compose up`, using a unique random value (e.g. `openssl rand -hex 32`). forms-flow-bpm and forms-flow-web read the same variable. Deployments that used the old default `giert989jkwrgb@DR55` must set a new value
+* If analytics is used, set your own `REDASH_COOKIE_SECRET` and `REDASH_SECRET_KEY`. Deployments that used `redash-selfhosted` should rotate both; rotating `REDASH_COOKIE_SECRET` signs out all users, and data source credentials must be re-entered after rotating `REDASH_SECRET_KEY`
+* The bundled Redis is only used as a cache and has no volume, so no data migration is needed
+* forms-flow-documents starts a Chromium browser for each PDF export; give the container at least 1 GiB of memory where a memory limit is set
+
+`Known Issues`
+
+* `formsflow/forms-flow-forms` is unchanged in this release and stays on `v7.3.0`
+* No enterprise (`-ee`) images are published for 7.3.1, so `docker-compose-ee.yml` keeps its `v7.3.0` images; it gets the `WEBSOCKET_ENCRYPT_KEY` and Redis changes above
+
 ## 7.3.0 - 2025-10-14
 
 `Added` 

@@ -279,6 +279,36 @@ if /i "!confirmInstall!" neq "y" (
     exit /b 0
 )
 
+REM Reuse secrets from the .env of an earlier installation, so running the script again keeps
+REM Redash sessions and data source credentials valid. The old public sample values are never reused.
+set "WEBSOCKET_ENCRYPT_KEY="
+set "REDASH_COOKIE_SECRET="
+set "REDASH_SECRET_KEY="
+if exist "!DOCKER_COMPOSE_DIR!\.env" (
+    for /f "usebackq eol=# tokens=1,* delims==" %%A in ("!DOCKER_COMPOSE_DIR!\.env") do (
+        if "%%A"=="WEBSOCKET_ENCRYPT_KEY" set "WEBSOCKET_ENCRYPT_KEY=%%B"
+        if "%%A"=="REDASH_COOKIE_SECRET" set "REDASH_COOKIE_SECRET=%%B"
+        if "%%A"=="REDASH_SECRET_KEY" set "REDASH_SECRET_KEY=%%B"
+    )
+)
+REM Values written with "echo NAME=value >> .env" end with a space; remove it
+if defined WEBSOCKET_ENCRYPT_KEY set "WEBSOCKET_ENCRYPT_KEY=!WEBSOCKET_ENCRYPT_KEY: =!"
+if defined REDASH_COOKIE_SECRET set "REDASH_COOKIE_SECRET=!REDASH_COOKIE_SECRET: =!"
+if defined REDASH_SECRET_KEY set "REDASH_SECRET_KEY=!REDASH_SECRET_KEY: =!"
+if "!WEBSOCKET_ENCRYPT_KEY!"=="giert989jkwrgb@DR55" set "WEBSOCKET_ENCRYPT_KEY="
+if "!REDASH_COOKIE_SECRET!"=="redash-selfhosted" set "REDASH_COOKIE_SECRET="
+if "!REDASH_SECRET_KEY!"=="redash-selfhosted" set "REDASH_SECRET_KEY="
+REM Generate missing secrets: 32 random bytes from the OS cryptographic random number generator, as hex
+set "GENERATE_SECRET_CMD=powershell -NoProfile -Command "$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [BitConverter]::ToString($b).Replace('-', '').ToLower()""
+if not defined WEBSOCKET_ENCRYPT_KEY for /f "delims=" %%K in ('!GENERATE_SECRET_CMD!') do set "WEBSOCKET_ENCRYPT_KEY=%%K"
+if not defined REDASH_COOKIE_SECRET for /f "delims=" %%K in ('!GENERATE_SECRET_CMD!') do set "REDASH_COOKIE_SECRET=%%K"
+if not defined REDASH_SECRET_KEY for /f "delims=" %%K in ('!GENERATE_SECRET_CMD!') do set "REDASH_SECRET_KEY=%%K"
+if not defined WEBSOCKET_ENCRYPT_KEY (
+    echo ERROR: Could not generate WEBSOCKET_ENCRYPT_KEY. Set it in !DOCKER_COMPOSE_DIR!\.env and run the script again.
+    pause
+    exit /b 1
+)
+
 REM Create new .env file
 echo Creating environment configuration...
 echo # formsflow.ai Environment Configuration > "!DOCKER_COMPOSE_DIR!\.env"
@@ -287,7 +317,6 @@ echo. >> "!DOCKER_COMPOSE_DIR!\.env"
 
 REM Set common properties
 echo Setting common properties...
-set "WEBSOCKET_ENCRYPT_KEY=giert989jkwrgb@DR55"
 set "KEYCLOAK_BPM_CLIENT_SECRET=e4bdbd25-1467-4f7f-b993-bc4b1944c943"
 
 REM Setup Keycloak
@@ -331,8 +360,8 @@ if !analytics!==1 (
     echo POSTGRES_USER=postgres >> "!DOCKER_COMPOSE_DIR!\.env"
     echo POSTGRES_PASSWORD=changeme >> "!DOCKER_COMPOSE_DIR!\.env"
     echo POSTGRES_DB=postgres >> "!DOCKER_COMPOSE_DIR!\.env"
-    echo REDASH_COOKIE_SECRET=redash-selfhosted >> "!DOCKER_COMPOSE_DIR!\.env"
-    echo REDASH_SECRET_KEY=redash-selfhosted >> "!DOCKER_COMPOSE_DIR!\.env"
+    echo REDASH_COOKIE_SECRET=!REDASH_COOKIE_SECRET! >> "!DOCKER_COMPOSE_DIR!\.env"
+    echo REDASH_SECRET_KEY=!REDASH_SECRET_KEY! >> "!DOCKER_COMPOSE_DIR!\.env"
     echo REDASH_DATABASE_URL=postgresql://postgres:changeme@postgres/postgres >> "!DOCKER_COMPOSE_DIR!\.env"
     echo REDASH_CORS_ACCESS_CONTROL_ALLOW_ORIGIN=* >> "!DOCKER_COMPOSE_DIR!\.env"
     echo REDASH_REFERRER_POLICY=no-referrer-when-downgrade >> "!DOCKER_COMPOSE_DIR!\.env"
