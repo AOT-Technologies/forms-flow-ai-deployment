@@ -519,6 +519,8 @@ ENABLE_APPLICATIONS_ACCESS_PERMISSION_CHECK=false
 ENABLE_FORM_GOVERNANCE=$ENABLE_FORM_GOVERNANCE
 
 # AI Configuration
+# AI builder base URL (create or edit forms and workflows with AI): forms-flow-webapi's /conversations API. Needs OPENAI_API_KEY below.
+CHATBOT_URL=http://$ip_add:5001/conversations
 AI_FORM_GENERATION_LIMIT_TRIAL=10
 AI_FORM_GENERATION_LIMIT_PAID=100
 AI_BUILDER_QUOTA_TIMEZONE=America/Toronto
@@ -823,9 +825,10 @@ if [ "$analytics" == "1" ]; then
     echo "  - Analytics:     http://$ip_add:7001"
 fi
 echo ""
-echo "Default credentials:"
-echo "  - Username: admin"
+echo "Default credentials (formsflow.ai):"
+echo "  - Username: formsflow-admin"
 echo "  - Password: changeme"
+echo "Keycloak admin console: admin / changeme"
 echo ""
 echo "Edition installed: $EDITION ($ARCH)"
 echo "Version: $IMAGE_TAG"

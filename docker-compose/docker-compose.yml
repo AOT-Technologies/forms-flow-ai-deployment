@@ -165,6 +165,8 @@ services:
       - REACT_APP_AI_ASSISTANT_URL=${AI_ASSISTANT_URL}
       - REACT_APP_AI_PRIVACY_NOTICE_LEN=${AI_PRIVACY_NOTICE_LEN:-300}
       - REACT_APP_ENABLE_FORM_GOVERNANCE=${ENABLE_FORM_GOVERNANCE:-false}
+      # AI builder base URL (create or edit forms and workflows with AI): forms-flow-webapi's /conversations API
+      - REACT_APP_CHATBOT_URL=${CHATBOT_URL}
     ports:
       - "3000:8080"
     networks:
@@ -368,6 +370,8 @@ services:
       AI_FORM_GENERATION_LIMIT_TRIAL: ${AI_FORM_GENERATION_LIMIT_TRIAL:-10}
       AI_FORM_GENERATION_LIMIT_PAID: ${AI_FORM_GENERATION_LIMIT_PAID:-100}
       AI_BUILDER_QUOTA_TIMEZONE: ${AI_BUILDER_QUOTA_TIMEZONE:-America/Toronto}
+      # AI builder (/conversations API); the model comes from llm_provider_config.yaml in the image (OpenAI)
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     ports:
       - "5001:5000"
     networks:

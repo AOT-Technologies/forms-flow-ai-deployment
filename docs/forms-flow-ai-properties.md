@@ -77,7 +77,8 @@ Variable name (Docker-compose) | Variable name (Docker) | Descreption | Default 
 `SUBMISSION_AI_ASSISTANT_ENABLED`|`REACT_APP_SUBMISSION_AI_ASSISTANT_ENABLED`|Shows the AI submission assistant in the web app (Enterprise Edition, v8.4.0+)|`false`
 `AI_ASSISTANT_URL`|`REACT_APP_AI_ASSISTANT_URL`|URL the browser uses to reach forms-flow-ai-assistant|`http://{your-ip-address}:5007`
 `AI_PRIVACY_NOTICE_LEN`|`REACT_APP_AI_PRIVACY_NOTICE_LEN`|Longest AI privacy notice an organization can write (characters)|`300`
-`OPENAI_API_KEY`:triangular_flag_on_post:|`OPENAI_API_KEY`|OpenAI API key for forms-flow-ai-assistant. Required to turn the assistant on|
+`CHATBOT_URL`|`REACT_APP_CHATBOT_URL`|Base URL of the AI builder (create or edit forms and workflows with AI): forms-flow-webapi's `/conversations` API|`http://{your-ip-address}:5001/conversations`
+`OPENAI_API_KEY`:triangular_flag_on_post:|`OPENAI_API_KEY`|OpenAI API key for forms-flow-ai-assistant and for the AI builder in forms-flow-webapi. Required to turn either on|
 `AI_ASSISTANT_DB_USER` / `AI_ASSISTANT_DB_PASSWORD` / `AI_ASSISTANT_DB_NAME`|`DATABASE_USERNAME` / `DATABASE_PASSWORD` / `DATABASE_NAME`|forms-flow-ai-assistant database (`pgvector/pgvector:pg16`, its own container)|`postgres` / `changeme` / `aiassistant`
 `AI_ASSISTANT_S3_BUCKET` / `AI_ASSISTANT_S3_REGION`|`AI_ASSISTANT_S3_BUCKET` / `AI_ASSISTANT_S3_REGION`|Private S3 bucket for the assistant's context documents. Access is by the host's AWS role|`ai-assistant` / `us-east-1`
 `ASSETS_S3_BUCKET`|`ASSETS_S3_BUCKET`|S3 bucket for App Branding logos. Logo upload is off without it and `ASSETS_S3_PUBLIC_BASE_URL`|
