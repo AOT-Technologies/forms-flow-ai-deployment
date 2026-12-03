@@ -95,9 +95,34 @@ prompt_question() {
 }
 
 
+# Function to generate a random secret (64 hex characters)
+generate_secret() {
+    if command -v openssl &> /dev/null; then
+        openssl rand -hex 32
+    else
+        head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n'
+    fi
+}
+
+# Function to reuse a secret from the .env of an earlier installation, or generate a new one.
+# Reusing keeps Redash sessions and data source credentials valid when the script is run again.
+# The old public sample values are never reused.
+get_or_generate_secret() {
+    local value=""
+    if [ -f "../docker-compose/.env" ]; then
+        value=$(grep -E "^$1=" "../docker-compose/.env" | tail -n 1 | cut -d= -f2- | tr -d '\r')
+    fi
+    if [ -z "$value" ] || [ "$value" == "giert989jkwrgb@DR55" ] || [ "$value" == "redash-selfhosted" ]; then
+        value=$(generate_secret)
+    fi
+    echo "$value"
+}
+
 # Function to set common properties
 set_common_properties() {
-    WEBSOCKET_ENCRYPT_KEY="giert989jkwrgb@DR55"
+    WEBSOCKET_ENCRYPT_KEY=$(get_or_generate_secret WEBSOCKET_ENCRYPT_KEY)
+    REDASH_COOKIE_SECRET=$(get_or_generate_secret REDASH_COOKIE_SECRET)
+    REDASH_SECRET_KEY=$(get_or_generate_secret REDASH_SECRET_KEY)
     KEYCLOAK_BPM_CLIENT_SECRET="e4bdbd25-1467-4f7f-b993-bc4b1944c943"
     export WEBSOCKET_ENCRYPT_KEY
     export KEYCLOAK_BPM_CLIENT_SECRET
@@ -110,6 +135,7 @@ keycloak() {
         rm "$1/.env"
     fi
     echo KEYCLOAK_START_MODE=start-dev >> .env
+    echo "WEBSOCKET_ENCRYPT_KEY=$WEBSOCKET_ENCRYPT_KEY" >> .env
     $compose_cmd -p formsflow-ai -f "$1/$docker_compose_file" up --build -d keycloak
     sleep 5
     KEYCLOAK_URL="http://$ip_add:8080"
@@ -169,8 +195,6 @@ forms_flow_analytics() {
     POSTGRES_USER="postgres"
     POSTGRES_PASSWORD="changeme"
     POSTGRES_DB="postgres"
-    REDASH_COOKIE_SECRET="redash-selfhosted"
-    REDASH_SECRET_KEY="redash-selfhosted"
     REDASH_DATABASE_URL="postgresql://postgres:changeme@postgres/postgres"
     REDASH_CORS_ACCESS_CONTROL_ALLOW_ORIGIN="*"
     REDASH_REFERRER_POLICY="no-referrer-when-downgrade"

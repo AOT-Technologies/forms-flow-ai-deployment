@@ -43,7 +43,7 @@ services:
 
   keycloak-customizations:
     container_name: keycloak-customizations
-    image: formsflow/keycloak-customizations:v7.3.0
+    image: formsflow/keycloak-customizations:v7.3.1
     restart: always
     tty: true
     stdin_open: true  
@@ -70,19 +70,19 @@ services:
       - formsflow
 
   forms-flow-web:
-    image: formsflow/forms-flow-web:v7.3.0
+    image: formsflow/forms-flow-web:v7.3.1
     platform: linux/arm64/v8
     links:
       - forms-flow-webapi
     entrypoint: /bin/sh -c "/usr/share/nginx/html/config/env.sh && nginx -g 'daemon off;'"
     environment:
-      # - MF_FORMSFLOW_WEB_URL=${MF_FORMSFLOW_WEB_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-web@v7.3.0/forms-flow-web.gz.js}
-      # - MF_FORMSFLOW_NAV_URL=${MF_FORMSFLOW_NAV_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-nav@v7.3.0/forms-flow-nav.gz.js}
-      # - MF_FORMSFLOW_SERVICE_URL=${MF_FORMSFLOW_SERVICE_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-service@v7.3.0/forms-flow-service.gz.js}
-      # - MF_FORMSFLOW_COMPONENTS_URL=${MF_FORMSFLOW_COMPONENTS_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-components@v7.3.0/forms-flow-components.gz.js}
-      # - MF_FORMSFLOW_ADMIN_URL=${MF_FORMSFLOW_ADMIN_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-admin@v7.3.0/forms-flow-admin.gz.js}
-      # - MF_FORMSFLOW_REVIEW_URL=${MF_FORMSFLOW_REVIEW_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-review@v7.3.0/forms-flow-review.gz.js}
-      # - MF_FORMSFLOW_SUBMISSIONS_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-submissions@v7.3.0/forms-flow-submissions.gz.js
+      # - MF_FORMSFLOW_WEB_URL=${MF_FORMSFLOW_WEB_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-web@v7.3.1/forms-flow-web.gz.js}
+      # - MF_FORMSFLOW_NAV_URL=${MF_FORMSFLOW_NAV_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-nav@v7.3.1/forms-flow-nav.gz.js}
+      # - MF_FORMSFLOW_SERVICE_URL=${MF_FORMSFLOW_SERVICE_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-service@v7.3.1/forms-flow-service.gz.js}
+      # - MF_FORMSFLOW_COMPONENTS_URL=${MF_FORMSFLOW_COMPONENTS_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-components@v7.3.1/forms-flow-components.gz.js}
+      # - MF_FORMSFLOW_ADMIN_URL=${MF_FORMSFLOW_ADMIN_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-admin@v7.3.1/forms-flow-admin.gz.js}
+      # - MF_FORMSFLOW_REVIEW_URL=${MF_FORMSFLOW_REVIEW_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-review@v7.3.1/forms-flow-review.gz.js}
+      # - MF_FORMSFLOW_SUBMISSIONS_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-submissions@v7.3.1/forms-flow-submissions.gz.js
       # - NODE_ENV=${NODE_ENV:-production}
       - NODE_ENV=${NODE_ENV:-production}
       - REACT_APP_API_SERVER_URL=${FORMIO_DEFAULT_PROJECT_URL}
@@ -91,7 +91,7 @@ services:
       - REACT_APP_KEYCLOAK_CLIENT=${KEYCLOAK_WEB_CLIENT_ID:-forms-flow-web}
       - REACT_APP_WEB_BASE_URL=${FORMSFLOW_API_URL}
       - REACT_APP_BPM_URL=${BPM_API_URL}
-      - REACT_APP_WEBSOCKET_ENCRYPT_KEY=${WEBSOCKET_ENCRYPT_KEY:-giert989jkwrgb@DR55}
+      - REACT_APP_WEBSOCKET_ENCRYPT_KEY=${WEBSOCKET_ENCRYPT_KEY:?WEBSOCKET_ENCRYPT_KEY is required. Set a unique random value in .env (e.g. openssl rand -hex 32)}
       - REACT_APP_KEYCLOAK_URL_REALM=${KEYCLOAK_URL_REALM:-forms-flow-ai}
       - REACT_APP_KEYCLOAK_URL=${KEYCLOAK_URL}
       - REACT_APP_APPLICATION_NAME=${APPLICATION_NAME:-formsflow.ai}
@@ -159,7 +159,7 @@ services:
       - formsflow
 
   forms-flow-bpm:
-    image: formsflow/forms-flow-bpm:v7.3.0
+    image: formsflow/forms-flow-bpm:v7.3.1
     restart: always
     environment:
       - KEYCLOAK_URL=${KEYCLOAK_URL}
@@ -179,7 +179,7 @@ services:
       - APP_SECURITY_ORIGIN=${APP_SECURITY_ORIGIN:-*}
       - WEBSOCKET_SECURITY_ORIGIN=${WEBSOCKET_SECURITY_ORIGIN}
       - WEBSOCKET_MESSAGE_TYPE=${WEBSOCKET_MESSAGE_TYPE:-TASK_EVENT}
-      - WEBSOCKET_ENCRYPT_KEY=${WEBSOCKET_ENCRYPT_KEY:-giert989jkwrgb@DR55}
+      - WEBSOCKET_ENCRYPT_KEY=${WEBSOCKET_ENCRYPT_KEY:?WEBSOCKET_ENCRYPT_KEY is required. Set a unique random value in .env (e.g. openssl rand -hex 32)}
       - DATA_BUFFER_SIZE=${DATA_BUFFER_SIZE:-2}
       - IDENTITY_PROVIDER_MAX_RESULT_SIZE=${IDENTITY_PROVIDER_MAX_RESULT_SIZE:-250}
       - CUSTOM_SUBMISSION_URL=${CUSTOM_SUBMISSION_URL}
@@ -229,14 +229,15 @@ services:
       - formsflow
 
   redis:
-    image: "redis:alpine"
+    # Pinned to Redis 7.2.x, the last BSD-3-Clause line. Redis 8.x (redis:alpine/latest) is AGPL/RSAL/SSPL.
+    image: "redis:7.2.17-alpine"
     ports:
       - "6379:6379"
     networks:
       - formsflow
 
   forms-flow-webapi:
-    image: formsflow/forms-flow-webapi:v7.3.0
+    image: formsflow/forms-flow-webapi:v7.3.1
     restart: always
     links:
       - forms-flow-webapi-db
@@ -302,7 +303,7 @@ services:
       - formsflow
 
   forms-flow-documents-api:
-    image: formsflow/forms-flow-documents-api:v7.3.0-arm64
+    image: formsflow/forms-flow-documents-api:v7.3.1
     restart: always
     volumes:
       - ./:/app:rw
@@ -337,7 +338,7 @@ services:
     networks:
       - formsflow
   forms-flow-data-layer:
-    image: formsflow/forms-flow-data-layer:v7.3.0
+    image: formsflow/forms-flow-data-layer:v7.3.1
     container_name: forms-flow-data-layer
     restart: always
     ports:
