@@ -4,7 +4,7 @@
 # VERSION CONFIGURATION
 # ============================================
 # Modify these tags for testing alpha/beta versions
-CE_VERSION="v8.0.0-alpha"
+CE_VERSION="v7.3.1"
 EE_VERSION="v8.4.0"
 FORMS_VERSION="v8.4.0"
 MCP_VERSION="v8.4.0"
