@@ -56,7 +56,8 @@ forms_flow_all() {
         if [ -f "$1/docker-compose.yml" ]; then
             echo "Stopping formsflow.ai main containers..."
             if [ -n "$COMPOSE_COMMAND" ]; then
-                $COMPOSE_COMMAND -p formsflow-ai -f "$1/docker-compose.yml" down
+                # Include the offline-queue profile so its containers are removed too, if started
+                $COMPOSE_COMMAND -p formsflow-ai -f "$1/docker-compose.yml" --profile offline-queue down
                 echo "✓ Main containers stopped"
             else
                 echo "⚠ Skipped: Docker Compose not available"

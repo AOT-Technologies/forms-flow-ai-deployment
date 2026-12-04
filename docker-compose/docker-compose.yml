@@ -93,13 +93,13 @@ services:
       - forms-flow-webapi
     entrypoint: /bin/sh -c "/usr/share/nginx/html/config/env.sh && nginx -g 'daemon off;'"
     environment:
-      # - MF_FORMSFLOW_WEB_URL=${MF_FORMSFLOW_WEB_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-web-ee@v8.3.0/forms-flow-web.gz.js}
-      # - MF_FORMSFLOW_NAV_URL=${MF_FORMSFLOW_NAV_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-nav@v8.3.0/forms-flow-nav.gz.js}
-      # - MF_FORMSFLOW_SERVICE_URL=${MF_FORMSFLOW_SERVICE_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-service@v8.3.0/forms-flow-service.gz.js}
-      # - MF_FORMSFLOW_COMPONENTS_URL=${MF_FORMSFLOW_COMPONENTS_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-components@v8.3.0/forms-flow-components.gz.js}
-      # - MF_FORMSFLOW_ADMIN_URL=${MF_FORMSFLOW_ADMIN_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-admin@v8.3.0/forms-flow-admin.gz.js}
-      # - MF_FORMSFLOW_REVIEW_URL=${MF_FORMSFLOW_REVIEW_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-review@v8.3.0/forms-flow-review.gz.js}
-      # - MF_FORMSFLOW_SUBMISSIONS_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-submissions@v8.3.0/forms-flow-submissions.gz.js
+      # - MF_FORMSFLOW_WEB_URL=${MF_FORMSFLOW_WEB_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-web-ee@v8.4.0/forms-flow-web.gz.js}
+      # - MF_FORMSFLOW_NAV_URL=${MF_FORMSFLOW_NAV_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-nav@v8.4.0/forms-flow-nav.gz.js}
+      # - MF_FORMSFLOW_SERVICE_URL=${MF_FORMSFLOW_SERVICE_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-service@v8.4.0/forms-flow-service.gz.js}
+      # - MF_FORMSFLOW_COMPONENTS_URL=${MF_FORMSFLOW_COMPONENTS_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-components@v8.4.0/forms-flow-components.gz.js}
+      # - MF_FORMSFLOW_ADMIN_URL=${MF_FORMSFLOW_ADMIN_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-admin@v8.4.0/forms-flow-admin.gz.js}
+      # - MF_FORMSFLOW_REVIEW_URL=${MF_FORMSFLOW_REVIEW_URL:-https://forms-flow-microfrontends.aot-technologies.com/forms-flow-review@v8.4.0/forms-flow-review.gz.js}
+      # - MF_FORMSFLOW_SUBMISSIONS_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-submissions@v8.4.0/forms-flow-submissions.gz.js
       # - NODE_ENV=${NODE_ENV:-production}
       - NODE_ENV=${NODE_ENV:-production}
       - REACT_APP_API_SERVER_URL=${FORMIO_DEFAULT_PROJECT_URL}
@@ -109,7 +109,8 @@ services:
       - REACT_APP_WEB_BASE_URL=${FORMSFLOW_API_URL}
       - REACT_APP_BPM_URL=${BPM_API_URL}
       - REACT_APP_BPM_API_PREFIX=${BPM_API_URL_PREFIX:-/api/v1}
-      - REACT_APP_WEBSOCKET_ENCRYPT_KEY=${WEBSOCKET_ENCRYPT_KEY:-giert989jkwrgb@DR55}
+      # No built-in default (v8.4.0+): set WEBSOCKET_ENCRYPT_KEY in .env
+      - REACT_APP_WEBSOCKET_ENCRYPT_KEY=${WEBSOCKET_ENCRYPT_KEY}
       - REACT_APP_KEYCLOAK_URL_REALM=${KEYCLOAK_URL_REALM:-forms-flow-ai}
       - REACT_APP_KEYCLOAK_URL=${KEYCLOAK_URL}
       - REACT_APP_APPLICATION_NAME=${APPLICATION_NAME:-formsflow.ai}
@@ -122,6 +123,22 @@ services:
       - REACT_APP_CUSTOM_SUBMISSION_ENABLED=${CUSTOM_SUBMISSION_ENABLED:-false}
       - REACT_APP_DRAFT_ENABLED=${DRAFT_ENABLED:-false}
       - REACT_APP_DRAFT_POLLING_RATE=${DRAFT_POLLING_RATE:-15000}
+      # Offline form submission (Enterprise Edition, v8.4.0+)
+      - REACT_APP_OFFLINE_ENABLED=${OFFLINE_ENABLED:-false}
+      - REACT_APP_OFFLINE_MAX_HOURS=${OFFLINE_MAX_HOURS:-24}
+      - REACT_APP_OFFLINE_SUPPORT_EMAIL=${OFFLINE_SUPPORT_EMAIL:-support@formsflow.ai}
+      - REACT_APP_OFFLINE_BUNDLES_ENABLED=${OFFLINE_BUNDLES_ENABLED:-false}
+      - REACT_APP_OFFLINE_AUTO_SYNC_ENABLED=${OFFLINE_AUTO_SYNC_ENABLED:-false}
+      - REACT_APP_OFFLINE_NETWORK_GOOD_MS=${OFFLINE_NETWORK_GOOD_MS:-300}
+      - REACT_APP_OFFLINE_NETWORK_SLOW_MS=${OFFLINE_NETWORK_SLOW_MS:-1500}
+      - REACT_APP_OFFLINE_NETWORK_UNSTABLE_FAILURES=${OFFLINE_NETWORK_UNSTABLE_FAILURES:-2}
+      - REACT_APP_OFFLINE_NETWORK_PROBE_TIMEOUT_MS=${OFFLINE_NETWORK_PROBE_TIMEOUT_MS:-6000}
+      - REACT_APP_OFFLINE_EDGE_URL=${OFFLINE_EDGE_URL:-}
+      - REACT_APP_OFFLINE_CONFIRMED_KEPT_HOURS=${OFFLINE_CONFIRMED_KEPT_HOURS:-24}
+      - REACT_APP_OFFLINE_METADATA_BATCH_MAX_BYTES=${OFFLINE_METADATA_BATCH_MAX_BYTES:-262144}
+      - REACT_APP_OFFLINE_METADATA_BATCH_MAX_COUNT=${OFFLINE_METADATA_BATCH_MAX_COUNT:-100}
+      - REACT_APP_OFFLINE_DATA_BATCH_MAX_BYTES=${OFFLINE_DATA_BATCH_MAX_BYTES:-2097152}
+      - REACT_APP_OFFLINE_DATA_BATCH_MAX_COUNT=${OFFLINE_DATA_BATCH_MAX_COUNT:-10}
       - REACT_APP_EXPORT_PDF_ENABLED=${EXPORT_PDF_ENABLED:-false}
       - REACT_APP_PUBLIC_WORKFLOW_ENABLED=${PUBLIC_WORKFLOW_ENABLED:-false}
       - REACT_APP_DOCUMENT_SERVICE_URL=${DOCUMENT_SERVICE_URL}
@@ -143,13 +160,20 @@ services:
       - REACT_APP_GOOGLE_ANALYTICS_KEY=${GOOGLE_ANALYTICS_KEY:-}
       - REACT_APP_GOOGLE_ADS_CONVERSION_ID=${GOOGLE_ADS_CONVERSION_ID:-}
       - REACT_APP_GOOGLE_ADS_PURCHASE_CONVERSION_LABEL=${GOOGLE_ADS_PURCHASE_CONVERSION_LABEL:-}
+      # AI submission assistant and Form Governance (Enterprise Edition, v8.4.0+)
+      - REACT_APP_SUBMISSION_AI_ASSISTANT_ENABLED=${SUBMISSION_AI_ASSISTANT_ENABLED:-false}
+      - REACT_APP_AI_ASSISTANT_URL=${AI_ASSISTANT_URL}
+      - REACT_APP_AI_PRIVACY_NOTICE_LEN=${AI_PRIVACY_NOTICE_LEN:-300}
+      - REACT_APP_ENABLE_FORM_GOVERNANCE=${ENABLE_FORM_GOVERNANCE:-false}
+      # AI builder base URL (create or edit forms and workflows with AI): forms-flow-webapi's /conversations API
+      - REACT_APP_CHATBOT_URL=${CHATBOT_URL}
     ports:
       - "3000:8080"
     networks:
       - formsflow
 
   forms-flow-forms:
-    image: ${FORMS_FLOW_FORMS_IMAGE:-formsflow/forms-flow-forms}:${FORMS_TAG:-v8.3.0}
+    image: ${FORMS_FLOW_FORMS_IMAGE:-formsflow/forms-flow-forms}:${FORMS_TAG:-v8.4.0}
     restart: always
     environment:
       DEBUG: formio:*
@@ -186,13 +210,22 @@ services:
       - KEYCLOAK_URL=${KEYCLOAK_URL}
       - KEYCLOAK_URL_REALM=${KEYCLOAK_URL_REALM:-forms-flow-ai}
       - KEYCLOAK_CLIENTID=${KEYCLOAK_BPM_CLIENT_ID:-forms-flow-bpm}
+      # Offline forms (Enterprise Edition, v8.4.0+): the offline worker may start processes in the
+      # user's name with its "on behalf of" token. Empty key: not accepted.
+      - OFFLINE_WORKER_CLIENT_ID=${OFFLINE_WORKER_CLIENT_ID:-forms-flow-offline-worker}
+      - OFFLINE_WORKER_PUBLIC_KEY=${OFFLINE_WORKER_PUBLIC_KEY:-}
+      - OFFLINE_REPLAY_REDIS_URL=${OFFLINE_REPLAY_REDIS_URL:-}
       - KEYCLOAK_CLIENTSECRET=${KEYCLOAK_BPM_CLIENT_SECRET:-e4bdbd25-1467-4f7f-b993-bc4b1944c943}
       - KEYCLOAK_URL_HTTP_RELATIVE_PATH=${KEYCLOAK_URL_HTTP_RELATIVE_PATH:-/auth}
       - CAMUNDA_JDBC_URL=${CAMUNDA_JDBC_URL:-jdbc:postgresql://forms-flow-bpm-db:5432/formsflow-bpm}
       - CAMUNDA_JDBC_USER=${CAMUNDA_JDBC_USER:-admin}
       - CAMUNDA_JDBC_PASSWORD=${CAMUNDA_JDBC_PASSWORD:-changeme}
       - CAMUNDA_JDBC_DRIVER=${CAMUNDA_JDBC_DRIVER:-org.postgresql.Driver}
+      # With the offline queue (profile offline-queue) use audit or full
+      - CAMUNDA_BPM_HISTORY_LEVEL=${CAMUNDA_BPM_HISTORY_LEVEL:-none}
       - CAMUNDA_APP_ROOT_LOG_FLAG=${CAMUNDA_APP_ROOT_LOG_FLAG:-error}
+      - LOG_FORMAT=${LOG_FORMAT:-json}
+      - ENVIRONMENT=${ENVIRONMENT:-}
       - FORMSFLOW_API_URL=${FORMSFLOW_API_URL}
       - FORMIO_URL=${FORMIO_DEFAULT_PROJECT_URL}
       - FORMIO_ROOT_EMAIL=${FORMIO_ROOT_EMAIL:-admin@example.com}
@@ -200,7 +233,7 @@ services:
       - APP_SECURITY_ORIGIN=${APP_SECURITY_ORIGIN:-*}
       - WEBSOCKET_SECURITY_ORIGIN=${WEBSOCKET_SECURITY_ORIGIN}
       - WEBSOCKET_MESSAGE_TYPE=${WEBSOCKET_MESSAGE_TYPE:-TASK_EVENT}
-      - WEBSOCKET_ENCRYPT_KEY=${WEBSOCKET_ENCRYPT_KEY:-giert989jkwrgb@DR55}
+      - WEBSOCKET_ENCRYPT_KEY=${WEBSOCKET_ENCRYPT_KEY}
       - DATA_BUFFER_SIZE=${DATA_BUFFER_SIZE:-2}
       - IDENTITY_PROVIDER_MAX_RESULT_SIZE=${IDENTITY_PROVIDER_MAX_RESULT_SIZE:-250}
       - CUSTOM_SUBMISSION_URL=${CUSTOM_SUBMISSION_URL}
@@ -250,7 +283,7 @@ services:
       - formsflow
 
   redis:
-    image: "redis:alpine"
+    image: "redis:7.2.16-alpine"
     ports:
       - "6379:6379"
     networks:
@@ -266,7 +299,7 @@ services:
     entrypoint: "/wait-for-service.sh forms-flow-webapi-db:5432 -s -- /wait-for-service.sh keycloak:8080 -s -- /wait-for-service.sh forms-flow-forms:3001 -s -- ./entrypoint.sh "
     volumes:
       - ./:/app:rw
-    environment:
+    environment: &webapi-environment
       INSIGHT_API_KEY: ${INSIGHT_API_KEY}
       INSIGHT_API_URL: ${INSIGHT_API_URL}
       DATABASE_URL: ${FORMSFLOW_API_DB_URL:-postgresql://postgres:changeme@forms-flow-webapi-db:5432/webapi}
@@ -300,12 +333,22 @@ services:
       FORMIO_JWT_SECRET: ${FORMIO_JWT_SECRET:---- change me now ---}
       KEYCLOAK_ENABLE_CLIENT_AUTH: ${KEYCLOAK_ENABLE_CLIENT_AUTH:-false}
       MULTI_TENANCY_ENABLED: ${MULTI_TENANCY_ENABLED:-false}
+      OFFLINE_ENABLED: ${OFFLINE_ENABLED:-false}
+      OFFLINE_AUTO_SYNC_ENABLED: ${OFFLINE_AUTO_SYNC_ENABLED:-false}
       FORM_EMBED_JWT_SECRET: ${FORM_EMBED_JWT_SECRET:-f6a69a42-7f8a-11ed-a1eb-0242ac120002}
       API_LOG_ROTATION_WHEN: ${API_LOG_ROTATION_WHEN:-d}
       API_LOG_ROTATION_INTERVAL: ${API_LOG_ROTATION_INTERVAL:-1}
       API_LOG_BACKUP_COUNT: ${API_LOG_BACKUP_COUNT:-7}
       CONFIGURE_LOGS: ${CONFIGURE_LOGS:-true}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      ENVIRONMENT: ${ENVIRONMENT:-}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      # Offline forms (Enterprise Edition, v8.4.0+): the worker's public key, published as JWKS for
+      # the services that check its tokens; and whether the worker saves offline forms in the
+      # custom submission service too.
+      OFFLINE_WORKER_PUBLIC_KEY: ${OFFLINE_WORKER_PUBLIC_KEY:-}
+      OFFLINE_WORKER_KEY_ID: ${OFFLINE_WORKER_KEY_ID:-offline-worker-1}
+      OFFLINE_CUSTOM_SUBMISSION_ENABLED: ${OFFLINE_CUSTOM_SUBMISSION_ENABLED:-false}
       FORMSFLOW_ADMIN_URL: ${FORMSFLOW_ADMIN_URL}
       SHARED_REALM: ${SHARED_REALM:-false}
       CSS_API_BASE_URL: ${CSS_API_BASE_URL:-}
@@ -318,9 +361,17 @@ services:
       GUNICORN_WORKERS: ${GUNICORN_WORKERS:-5}
       GUNICORN_THREADS: ${GUNICORN_THREADS:-10}
       GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-120}
+      # App branding logo storage (Enterprise Edition, v8.4.0+). Without a bucket and a
+      # public URL, logo upload is off; display name and button shape still work.
+      ASSETS_S3_BUCKET: ${ASSETS_S3_BUCKET:-}
+      ASSETS_S3_REGION: ${ASSETS_S3_REGION:-us-east-1}
+      ASSETS_S3_ENDPOINT_URL: ${ASSETS_S3_ENDPOINT_URL:-}
+      ASSETS_S3_PUBLIC_BASE_URL: ${ASSETS_S3_PUBLIC_BASE_URL:-}
       AI_FORM_GENERATION_LIMIT_TRIAL: ${AI_FORM_GENERATION_LIMIT_TRIAL:-10}
       AI_FORM_GENERATION_LIMIT_PAID: ${AI_FORM_GENERATION_LIMIT_PAID:-100}
       AI_BUILDER_QUOTA_TIMEZONE: ${AI_BUILDER_QUOTA_TIMEZONE:-America/Toronto}
+      # AI builder (/conversations API); the model comes from llm_provider_config.yaml in the image (OpenAI)
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     ports:
       - "5001:5000"
     networks:
@@ -359,6 +410,8 @@ services:
       API_LOG_ROTATION_INTERVAL: ${API_LOG_ROTATION_INTERVAL:-1}
       API_LOG_BACKUP_COUNT: ${API_LOG_BACKUP_COUNT:-7}
       CONFIGURE_LOGS: ${CONFIGURE_LOGS:-true}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      ENVIRONMENT: ${ENVIRONMENT:-}
       ENABLE_COMPACT_FORM_VIEW: ${ENABLE_COMPACT_FORM_VIEW:-false}
     ports:
       - "5006:5006"
@@ -375,6 +428,8 @@ services:
       - ./:/app:rw
     environment:
       DEBUG: ${FORMSFLOW_DATA_LAYER_DEBUG:-false}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      ENVIRONMENT: ${ENVIRONMENT:-}
       FORMSFLOW_DATA_LAYER_WORKERS: ${FORMSFLOW_DATA_LAYER_WORKERS:-4}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       MULTI_TENANCY_ENABLED: ${MULTI_TENANCY_ENABLED:-false}
@@ -411,7 +466,7 @@ services:
       - formsflow
 
   forms-flow-mcp:
-    image: ${FORMS_FLOW_MCP_IMAGE:-formsflow/forms-flow-mcp}${IMAGE_SUFFIX}:${MCP_TAG:-v8.2.0}
+    image: ${FORMS_FLOW_MCP_IMAGE:-formsflow/forms-flow-mcp}${IMAGE_SUFFIX}:${MCP_TAG:-v8.4.0}
     restart: always
     links:
       - forms-flow-webapi
@@ -424,24 +479,35 @@ services:
       PYTHONUNBUFFERED: "1"
       FORWARDED_ALLOW_IPS: ${MCP_FORWARDED_ALLOW_IPS:-*}
       FORMSFLOW_API_URL: ${MCP_FORMSFLOW_API_URL:-http://forms-flow-webapi:5000}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      ENVIRONMENT: ${ENVIRONMENT:-}
+      # Multi-tenant: MCP_FORMSFLOW_ADMIN_URL must point at the admin API, ending in /v1
+      MCP_MULTI_TENANCY_ENABLED: ${MCP_MULTI_TENANCY_ENABLED:-${MULTI_TENANCY_ENABLED:-false}}
+      MCP_FORMSFLOW_ADMIN_URL: ${MCP_FORMSFLOW_ADMIN_URL:-${FORMSFLOW_ADMIN_URL:-}}
       API_TIMEOUT: ${MCP_API_TIMEOUT:-30}
       # OIDC discovery: override with MCP_OIDC_CONFIG_URL in .env, else derive from Keycloak env (same as webapi JWT well-known)
       MCP_OIDC_CONFIG_URL: ${MCP_OIDC_CONFIG_URL:-${KEYCLOAK_URL}${KEYCLOAK_URL_HTTP_RELATIVE_PATH:-/auth}/realms/${KEYCLOAK_URL_REALM:-forms-flow-ai}/.well-known/openid-configuration}
       MCP_OIDC_CLIENT_ID: ${MCP_OIDC_CLIENT_ID:-${KEYCLOAK_BPM_CLIENT_ID:-forms-flow-bpm}}
       MCP_OIDC_CLIENT_SECRET: ${MCP_OIDC_CLIENT_SECRET:-${KEYCLOAK_BPM_CLIENT_SECRET}}
-      # Must match published MCP_HOST_PORT and Keycloak redirect URI (change both if not using 5050)
-      MCP_OIDC_BASE_URL: ${MCP_OIDC_BASE_URL:-http://localhost:5050/mcp-protocol}
-      MCP_OIDC_ISSUER_URL: ${MCP_OIDC_ISSUER_URL:-http://localhost:5050/mcp-protocol}
+      # Must match published MCP_HOST_PORT and Keycloak redirect URI (change both if not using 5050).
+      # v8.4.0+: no /mcp-protocol suffix; the Keycloak redirect URI is {MCP_OIDC_BASE_URL}/oauth/callback
+      MCP_OIDC_BASE_URL: ${MCP_OIDC_BASE_URL:-http://localhost:5050}
+      MCP_OIDC_ISSUER_URL: ${MCP_OIDC_ISSUER_URL:-http://localhost:5050}
       MCP_OIDC_REDIRECT_PATH: ${MCP_OIDC_REDIRECT_PATH:-/oauth/callback}
       MCP_OIDC_SCOPES: ${MCP_OIDC_SCOPES:-openid}
       MCP_OIDC_VERIFY_ID_TOKEN: ${MCP_OIDC_VERIFY_ID_TOKEN:-true}
       MCP_OIDC_REQUIRE_CONSENT: ${MCP_OIDC_REQUIRE_CONSENT:-false}
+      # Keycloak clients whose tokens may call role-gated tools (comma-separated).
+      # Unset accepts any client in the realm (warning; refused when MCP_ENV=production).
+      MCP_TOKEN_AUDIENCE: ${MCP_TOKEN_AUDIENCE:-}
+      MCP_ENV: ${MCP_ENV:-development}
+      MCP_RATE_LIMIT_PER_MINUTE: ${MCP_RATE_LIMIT_PER_MINUTE:-30}
+      MCP_CORS_ALLOWED_ORIGINS: ${MCP_CORS_ALLOWED_ORIGINS:-*}
+      # Form.io reads use a token for the calling user (v8.4.0+); the Form.io root account is no longer used
       FORMIO_URL: ${MCP_FORMIO_URL:-http://forms-flow-forms:3001}
-      FORMIO_ROOT_EMAIL: ${FORMIO_ROOT_EMAIL:-admin@example.com}
-      FORMIO_ROOT_PASSWORD: ${FORMIO_ROOT_PASSWORD:-changeme}
-      # Data layer GraphQL endpoint and public web URL, used by analyze_submissions
+      # Data layer GraphQL endpoint and public web URL, used by analyze_submissions and form previews
       GRAPHQL_API_URL: ${MCP_GRAPHQL_API_URL:-http://forms-flow-data-layer:8000/queries}
-      FORMSFLOW_PUBLIC_BASE_URL: ${MCP_FORMSFLOW_PUBLIC_BASE_URL:-http://localhost:3000}
+      FORMSFLOW_PUBLIC_BASE_URL: ${MCP_FORMSFLOW_PUBLIC_BASE_URL:-${WEBSOCKET_SECURITY_ORIGIN:-http://localhost:3000}}
     healthcheck:
       test:
         [
@@ -465,7 +531,7 @@ services:
       - formsflow
 
   forms-flow-process-gateway:
-    image: ${FORMS_FLOW_PROCESS_GATEWAY_IMAGE:-formsflow/forms-flow-process-gateway}${IMAGE_SUFFIX}:${IMAGE_TAG:-v8.3.0}
+    image: ${FORMS_FLOW_PROCESS_GATEWAY_IMAGE:-formsflow/forms-flow-process-gateway}${IMAGE_SUFFIX}:${IMAGE_TAG:-v8.4.0}
     container_name: forms-flow-process-gateway
     restart: always
     depends_on:
@@ -485,6 +551,8 @@ services:
       FORMSFLOW_PROCESS_GATEWAY_WORKERS: ${FORMSFLOW_PROCESS_GATEWAY_WORKERS:-1}
       FORWARDED_ALLOW_IPS: ${PROCESS_GATEWAY_FORWARDED_ALLOW_IPS:-*}
       LOG_LEVEL: ${PROCESS_GATEWAY_LOG_LEVEL:-INFO}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      ENVIRONMENT: ${ENVIRONMENT:-}
       ENGINE_CONFIG_FILE: /app/config/gateway_config.yaml
       KEYCLOAK_URL: ${KEYCLOAK_URL}${KEYCLOAK_URL_HTTP_RELATIVE_PATH:-/auth}
       KEYCLOAK_URL_REALM: ${KEYCLOAK_URL_REALM:-forms-flow-ai}
@@ -504,8 +572,14 @@ services:
       CAMUNDA_URL_PREFIX: ${PROCESS_GATEWAY_CAMUNDA_URL_PREFIX:-/engine-rest-ext/v1}
       BPM_CLIENT_ID: ${KEYCLOAK_BPM_CLIENT_ID:-forms-flow-bpm}
       KEYCLOAK_BPM_CLIENT_ID: ${KEYCLOAK_BPM_CLIENT_ID:-forms-flow-bpm}
-      BPM_CLIENT_SECRET: ${KEYCLOAK_BPM_CLIENT_SECRET:-e4bdbd25-1467-4f7f-b993-bc4b1944c943}
-      WEBSOCKET_ENCRYPT_KEY: ${WEBSOCKET_ENCRYPT_KEY:-giert989jkwrgb@DR55}
+      # Offline forms (v8.4.0+): lets the offline worker start processes in the user's name.
+      # Empty: not accepted.
+      OFFLINE_WORKER_CLIENT_ID: ${OFFLINE_WORKER_CLIENT_ID:-forms-flow-offline-worker}
+      OFFLINE_WORKER_PUBLIC_KEY: ${OFFLINE_WORKER_PUBLIC_KEY:-}
+      OFFLINE_REPLAY_REDIS_URL: ${OFFLINE_REPLAY_REDIS_URL:-}
+      # No built-in defaults (v8.4.0+): both come only from .env
+      BPM_CLIENT_SECRET: ${KEYCLOAK_BPM_CLIENT_SECRET}
+      WEBSOCKET_ENCRYPT_KEY: ${WEBSOCKET_ENCRYPT_KEY}
     healthcheck:
       test:
         [
@@ -528,10 +602,345 @@ services:
     networks:
       - formsflow
 
+  # --------------------------------------------------------- AI submission assistant
+  # Enterprise Edition only (v8.4.0+). Started by the install scripts for the Enterprise
+  # Edition; stays hidden in the web app while SUBMISSION_AI_ASSISTANT_ENABLED=false.
+  # It needs its own Postgres: migration 0001 runs CREATE EXTENSION vector, which the
+  # stock postgres images above do not carry.
+  forms-flow-ai-assistant-db:
+    image: pgvector/pgvector:pg16
+    container_name: forms-flow-ai-assistant-db
+    restart: always
+    environment:
+      POSTGRES_USER: ${AI_ASSISTANT_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${AI_ASSISTANT_DB_PASSWORD:-changeme}
+      POSTGRES_DB: ${AI_ASSISTANT_DB_NAME:-aiassistant}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_ai_assistant:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${AI_ASSISTANT_DB_USER:-postgres} -d ${AI_ASSISTANT_DB_NAME:-aiassistant}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - formsflow
+
+  forms-flow-ai-assistant:
+    image: ${FORMS_FLOW_AI_ASSISTANT_IMAGE:-formsflow/forms-flow-ai-assistant}${IMAGE_SUFFIX}:${IMAGE_TAG:-v8.4.0}
+    container_name: forms-flow-ai-assistant
+    restart: always
+    depends_on:
+      forms-flow-ai-assistant-db:
+        condition: service_healthy
+    ports:
+      - "${AI_ASSISTANT_HOST_PORT:-5007}:5007"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5007/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    environment:
+      # Parts, not one DATABASE_URL: the service percent-encodes them itself,
+      # so a generated password with # ? / % @ in it still connects.
+      DATABASE_USERNAME: ${AI_ASSISTANT_DB_USER:-postgres}
+      DATABASE_PASSWORD: ${AI_ASSISTANT_DB_PASSWORD:-changeme}
+      DATABASE_HOST: forms-flow-ai-assistant-db
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: ${AI_ASSISTANT_DB_NAME:-aiassistant}
+      # TLS to the database (unset = prefer)
+      DATABASE_SSLMODE: ${AI_ASSISTANT_DB_SSLMODE:-}
+      DATABASE_SSLROOTCERT: ${AI_ASSISTANT_DB_SSLROOTCERT:-}
+
+      FORMSFLOW_API_CORS_ORIGINS: ${FORMSFLOW_API_CORS_ORIGINS:-*}
+      JWT_OIDC_WELL_KNOWN_CONFIG: ${KEYCLOAK_URL}${KEYCLOAK_URL_HTTP_RELATIVE_PATH:-/auth}/realms/${KEYCLOAK_URL_REALM:-forms-flow-ai}/.well-known/openid-configuration
+      JWT_OIDC_JWKS_URI: ${KEYCLOAK_URL}${KEYCLOAK_URL_HTTP_RELATIVE_PATH:-/auth}/realms/${KEYCLOAK_URL_REALM:-forms-flow-ai}/protocol/openid-connect/certs
+      JWT_OIDC_ISSUER: ${KEYCLOAK_URL}${KEYCLOAK_URL_HTTP_RELATIVE_PATH:-/auth}/realms/${KEYCLOAK_URL_REALM:-forms-flow-ai}
+      JWT_OIDC_AUDIENCE: ${KEYCLOAK_WEB_CLIENT_ID:-forms-flow-web}
+      JWT_OIDC_CACHING_ENABLED: "True"
+      KEYCLOAK_URL: ${KEYCLOAK_URL}
+      KEYCLOAK_URL_REALM: ${KEYCLOAK_URL_REALM:-forms-flow-ai}
+      KEYCLOAK_ENABLE_CLIENT_AUTH: ${KEYCLOAK_ENABLE_CLIENT_AUTH:-false}
+      MULTI_TENANCY_ENABLED: ${MULTI_TENANCY_ENABLED:-false}
+
+      # No default: the service answers nothing without it.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+
+      # Knowledge-file storage on AWS S3. Bucket and region are all the service reads;
+      # access is by the host's AWS role, not static keys.
+      AI_ASSISTANT_S3_BUCKET: ${AI_ASSISTANT_S3_BUCKET:-ai-assistant}
+      AI_ASSISTANT_S3_REGION: ${AI_ASSISTANT_S3_REGION:-us-east-1}
+      # Keep (connect + read) x (retries + 1) under GUNICORN_TIMEOUT
+      AI_ASSISTANT_S3_CONNECT_TIMEOUT_SECONDS: ${AI_ASSISTANT_S3_CONNECT_TIMEOUT_SECONDS:-5}
+      AI_ASSISTANT_S3_READ_TIMEOUT_SECONDS: ${AI_ASSISTANT_S3_READ_TIMEOUT_SECONDS:-20}
+      AI_ASSISTANT_S3_MAX_RETRIES: ${AI_ASSISTANT_S3_MAX_RETRIES:-2}
+
+      AI_ASSISTANT_MAX_FILE_SIZE_MB: ${AI_ASSISTANT_MAX_FILE_SIZE_MB:-10}
+      AI_ASSISTANT_EMBEDDING_DIMENSIONS: ${AI_ASSISTANT_EMBEDDING_DIMENSIONS:-1536}
+      AI_ASSISTANT_EMBED_BATCH_SIZE: ${AI_ASSISTANT_EMBED_BATCH_SIZE:-100}
+      AI_ASSISTANT_MAX_MESSAGE_CHARS: ${AI_ASSISTANT_MAX_MESSAGE_CHARS:-4000}
+      AI_ASSISTANT_MAX_ANSWER_TOKENS: ${AI_ASSISTANT_MAX_ANSWER_TOKENS:-1000}
+      AI_ASSISTANT_LLM_TIMEOUT_SECONDS: ${AI_ASSISTANT_LLM_TIMEOUT_SECONDS:-60}
+      AI_ASSISTANT_MAX_CONTEXT_CHARS: ${AI_ASSISTANT_MAX_CONTEXT_CHARS:-20000}
+      AI_ASSISTANT_MAX_SOURCE_TOKENS: ${AI_ASSISTANT_MAX_SOURCE_TOKENS:-50000}
+      AI_ASSISTANT_MAX_HISTORY_TOKENS: ${AI_ASSISTANT_MAX_HISTORY_TOKENS:-3000}
+      AI_ASSISTANT_REQUEUE_STRANDED_JOBS: ${AI_ASSISTANT_REQUEUE_STRANDED_JOBS:-true}
+
+      RETRIEVAL_PROFILE: ${RETRIEVAL_PROFILE:-vector}
+      VECTOR_STORE_BACKEND: ${VECTOR_STORE_BACKEND:-pgvector}
+      OBJECT_STORE_BACKEND: ${OBJECT_STORE_BACKEND:-s3}
+      JOB_QUEUE_BACKEND: ${JOB_QUEUE_BACKEND:-pgqueuer}
+
+      GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-120}
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-5}
+      GUNICORN_THREADS: ${GUNICORN_THREADS:-10}
+      CONFIGURE_LOGS: ${CONFIGURE_LOGS:-true}
+      API_LOG_ROTATION_WHEN: ${API_LOG_ROTATION_WHEN:-d}
+      API_LOG_ROTATION_INTERVAL: ${API_LOG_ROTATION_INTERVAL:-1}
+      API_LOG_BACKUP_COUNT: ${API_LOG_BACKUP_COUNT:-7}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      ENVIRONMENT: ${ENVIRONMENT:-}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    networks:
+      - formsflow
+
+  # --------------------------------------------------------- Offline form submission queue
+  # Enterprise Edition only (v8.4.0+). Not started by the install scripts. Start it with:
+  #   docker compose -p formsflow-ai --profile offline-queue up -d
+  # Before the first start set in .env: OFFLINE_NATS_JETSTREAM_KEY, OFFLINE_NATS_SETUP_PASSWORD,
+  # OFFLINE_NATS_BRIDGE_PASSWORD, OFFLINE_NATS_WORKER_PASSWORD, OFFLINE_STORE_ROOT_PASSWORD,
+  # OFFLINE_STORE_BRIDGE_SECRET, OFFLINE_STORE_WORKER_SECRET, the offline worker's
+  # OFFLINE_WORKER_CLIENT_SECRET (Keycloak client forms-flow-offline-worker), its
+  # OFFLINE_WORKER_SIGNING_KEY / OFFLINE_WORKER_PUBLIC_KEY pair, OFFLINE_EDGE_URL,
+  # OFFLINE_ENABLED=true and CAMUNDA_BPM_HISTORY_LEVEL=audit (see sample.env).
+
+  # NATS JetStream: the queue.
+  forms-flow-queue-ee:
+    image: nats:2.15.1-alpine
+    container_name: forms-flow-queue-ee
+    profiles: ["offline-queue"]
+    restart: always
+    # Refuses to start without the key and the passwords, instead of storing
+    # plain or letting anyone in.
+    entrypoint: ["/bin/sh", "-c", "test -n \"$$JS_KEY\" -a -n \"$$SETUP_PASSWORD\" -a -n \"$$BRIDGE_PASSWORD\" -a -n \"$$WORKER_PASSWORD\" || { echo 'Set OFFLINE_NATS_JETSTREAM_KEY and the OFFLINE_NATS_*_PASSWORD keys in .env'; exit 1; }; export VIEWER_PASSWORD=\"$${VIEWER_PASSWORD:-$$(od -An -N24 -tx1 /dev/urandom | tr -d ' \\n')}\"; exec nats-server -c /etc/nats/nats.conf"]
+    environment:
+      JS_KEY: ${OFFLINE_NATS_JETSTREAM_KEY:-}
+      SETUP_PASSWORD: ${OFFLINE_NATS_SETUP_PASSWORD:-}
+      BRIDGE_PASSWORD: ${OFFLINE_NATS_BRIDGE_PASSWORD:-}
+      WORKER_PASSWORD: ${OFFLINE_NATS_WORKER_PASSWORD:-}
+      VIEWER_PASSWORD: ${OFFLINE_NATS_VIEWER_PASSWORD:-}
+    volumes:
+      - ./configuration/nats/nats.conf:/etc/nats/nats.conf:ro
+      - offline_nats_data:/data
+    # On this computer only (local tools); other services use the docker network.
+    ports:
+      - "127.0.0.1:4222:4222"
+      - "127.0.0.1:8222:8222"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8222/healthz?js-enabled-only=true"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks:
+      - formsflow
+
+  # Creates or updates the queue's streams, then stops.
+  forms-flow-queue-init-ee:
+    image: ${FORMS_FLOW_BRIDGE_IMAGE:-formsflow/forms-flow-bridge}${IMAGE_SUFFIX}:${IMAGE_TAG:-v8.4.0}
+    container_name: forms-flow-queue-init-ee
+    profiles: ["offline-queue"]
+    restart: "no"
+    depends_on:
+      forms-flow-queue-ee:
+        condition: service_healthy
+    entrypoint: ["python", "-m", "formsflow_offline_bridge.streams"]
+    environment:
+      NATS_URL: nats://forms-flow-queue-ee:4222
+      NATS_USER: offline-setup
+      NATS_PASSWORD: ${OFFLINE_NATS_SETUP_PASSWORD:-}
+      OFFLINE_NATS_REPLICAS: ${OFFLINE_NATS_REPLICAS:-1}
+      OFFLINE_STATUS_MAX_DAYS: ${OFFLINE_STATUS_MAX_DAYS:-7}
+      OFFLINE_NATS_MAX_STREAM_MB: ${OFFLINE_NATS_MAX_STREAM_MB:-1024}
+      OFFLINE_NATS_DUPLICATE_WINDOW_MINUTES: ${OFFLINE_NATS_DUPLICATE_WINDOW_MINUTES:-10}
+      OFFLINE_TRACE_MAX_DAYS: ${OFFLINE_TRACE_MAX_DAYS:-7}
+      OFFLINE_TRACE_MAX_MB: ${OFFLINE_TRACE_MAX_MB:-64}
+    networks:
+      - formsflow
+
+  # The object store (MinIO): one private bucket for answers too large for a queue
+  # message and for forms received while NATS is away.
+  forms-flow-objectstore-ee:
+    image: ${FORMS_FLOW_OBJECTSTORE_IMAGE:-formsflow/forms-flow-objectstore}${IMAGE_SUFFIX}:${IMAGE_TAG:-v8.4.0}
+    container_name: forms-flow-objectstore-ee
+    profiles: ["offline-queue"]
+    restart: always
+    # Refuses to start without its password instead of using a default one.
+    entrypoint: ["/bin/sh", "-c", "test -n \"$$MINIO_ROOT_PASSWORD\" || { echo 'Set OFFLINE_STORE_ROOT_PASSWORD in .env'; exit 1; }; exec minio server /data --console-address :9001"]
+    environment:
+      MINIO_ROOT_USER: ${OFFLINE_STORE_ROOT_USER:-offline-admin}
+      MINIO_ROOT_PASSWORD: ${OFFLINE_STORE_ROOT_PASSWORD:-}
+      MINIO_PROMETHEUS_AUTH_TYPE: ${OFFLINE_STORE_METRICS_AUTH:-public}
+    volumes:
+      - offline_store_data:/data
+    # On this computer only (console on 9001); other services use the docker network.
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks:
+      - formsflow
+
+  # Creates the bucket, its clean-up rule and the bridge and worker users, then stops.
+  forms-flow-objectstore-init-ee:
+    image: ${FORMS_FLOW_OBJECTSTORE_IMAGE:-formsflow/forms-flow-objectstore}${IMAGE_SUFFIX}:${IMAGE_TAG:-v8.4.0}
+    container_name: forms-flow-objectstore-init-ee
+    profiles: ["offline-queue"]
+    restart: "no"
+    depends_on:
+      forms-flow-objectstore-ee:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "/setup.sh"]
+    environment:
+      BUCKET: ${OFFLINE_STORE_BUCKET:-formsflow-offline}
+      KEEP_DAYS: ${OFFLINE_STORE_KEEP_DAYS:-8}
+      KEEP_PENDING_DAYS: ${OFFLINE_STORE_KEEP_PENDING_DAYS:-30}
+      # Checked against the store: waiting plus retrying must end first.
+      MAX_WAIT_DAYS: ${OFFLINE_QUEUE_MAX_WAIT_DAYS:-6}
+      MAX_HOURS: ${OFFLINE_QUEUE_MAX_HOURS:-24}
+      ROOT_USER: ${OFFLINE_STORE_ROOT_USER:-offline-admin}
+      ROOT_PASSWORD: ${OFFLINE_STORE_ROOT_PASSWORD:-}
+      BRIDGE_SECRET: ${OFFLINE_STORE_BRIDGE_SECRET:-}
+      WORKER_SECRET: ${OFFLINE_STORE_WORKER_SECRET:-}
+    networks:
+      - formsflow
+
+  # Receives offline forms (HTTP JSON on 5010, gRPC on 50051) and puts them on the queue.
+  forms-flow-bridge-ee:
+    image: ${FORMS_FLOW_BRIDGE_IMAGE:-formsflow/forms-flow-bridge}${IMAGE_SUFFIX}:${IMAGE_TAG:-v8.4.0}
+    container_name: forms-flow-bridge-ee
+    profiles: ["offline-queue"]
+    restart: always
+    depends_on:
+      forms-flow-queue-init-ee:
+        condition: service_completed_successfully
+      forms-flow-objectstore-init-ee:
+        condition: service_completed_successfully
+    # Devices come in through forms-flow-edge-ee (Envoy); these ports are for local tools only.
+    ports:
+      - "127.0.0.1:5010:5010"
+      - "127.0.0.1:50051:50051"
+    environment:
+      NATS_URL: nats://forms-flow-queue-ee:4222
+      NATS_USER: offline-bridge
+      NATS_PASSWORD: ${OFFLINE_NATS_BRIDGE_PASSWORD:-}
+      OFFLINE_BRIDGE_HTTP_PORT: 5010
+      OFFLINE_TRACE_ENABLED: ${OFFLINE_TRACE_ENABLED:-true}
+      OFFLINE_BRIDGE_GRPC_PORT: 50051
+      OFFLINE_STORE_BUCKET: ${OFFLINE_STORE_BUCKET:-formsflow-offline}
+      OFFLINE_STORE_ENDPOINT_URL: http://forms-flow-objectstore-ee:9000
+      OFFLINE_STORE_REGION: us-east-1
+      OFFLINE_STORE_ACCESS_KEY: offline-bridge
+      OFFLINE_STORE_SECRET_KEY: ${OFFLINE_STORE_BRIDGE_SECRET:-}
+      JWT_OIDC_WELL_KNOWN_CONFIG: ${KEYCLOAK_URL}${KEYCLOAK_URL_HTTP_RELATIVE_PATH:-/auth}/realms/${KEYCLOAK_URL_REALM:-forms-flow-ai}/.well-known/openid-configuration
+      JWT_OIDC_ALGORITHMS: "RS256"
+      JWT_OIDC_JWKS_URI: ${KEYCLOAK_URL}${KEYCLOAK_URL_HTTP_RELATIVE_PATH:-/auth}/realms/${KEYCLOAK_URL_REALM:-forms-flow-ai}/protocol/openid-connect/certs
+      JWT_OIDC_ISSUER: ${KEYCLOAK_URL}${KEYCLOAK_URL_HTTP_RELATIVE_PATH:-/auth}/realms/${KEYCLOAK_URL_REALM:-forms-flow-ai}
+      JWT_OIDC_AUDIENCE: ${KEYCLOAK_WEB_CLIENT_ID:-forms-flow-web}
+      JWT_OIDC_JWKS_CACHE_TIMEOUT: 300
+    networks:
+      - formsflow
+
+  # The devices' only door for offline forms: port 8443, offline paths only. Plain HTTP by
+  # default (OFFLINE_EDGE_TLS=false); OFFLINE_EDGE_TLS=true for HTTPS with tls.crt and tls.key
+  # in configuration/envoy/certs (see the README there).
+  forms-flow-edge-ee:
+    image: ${FORMS_FLOW_EDGE_IMAGE:-formsflow/forms-flow-edge}${IMAGE_SUFFIX}:${IMAGE_TAG:-v8.4.0}
+    container_name: forms-flow-edge-ee
+    profiles: ["offline-queue"]
+    restart: always
+    depends_on:
+      forms-flow-bridge-ee:
+        condition: service_started
+    ports:
+      - "${OFFLINE_EDGE_PORT:-8443}:8443"
+    environment:
+      OFFLINE_EDGE_ISSUER: ${KEYCLOAK_URL}${KEYCLOAK_URL_HTTP_RELATIVE_PATH:-/auth}/realms/${KEYCLOAK_URL_REALM:-forms-flow-ai}
+      OFFLINE_EDGE_AUDIENCE: ${KEYCLOAK_WEB_CLIENT_ID:-forms-flow-web}
+      OFFLINE_EDGE_JWKS_URI: ${KEYCLOAK_URL}${KEYCLOAK_URL_HTTP_RELATIVE_PATH:-/auth}/realms/${KEYCLOAK_URL_REALM:-forms-flow-ai}/protocol/openid-connect/certs
+      OFFLINE_EDGE_ORIGINS: ${OFFLINE_EDGE_ORIGINS:-${WEBSOCKET_SECURITY_ORIGIN}}
+      # Limits (empty: 5000 connections, 10 MB per request, 1000 requests at once to the bridge).
+      OFFLINE_EDGE_MAX_CONNECTIONS: ${OFFLINE_EDGE_MAX_CONNECTIONS:-}
+      OFFLINE_EDGE_MAX_REQUEST_BYTES: ${OFFLINE_EDGE_MAX_REQUEST_BYTES:-}
+      OFFLINE_EDGE_MAX_BRIDGE_REQUESTS: ${OFFLINE_EDGE_MAX_BRIDGE_REQUESTS:-}
+      OFFLINE_EDGE_IDP_CA_FILE: ${OFFLINE_EDGE_IDP_CA_FILE:-}
+      # The bridge's address (empty: this compose service, ports 5010 and 50051) and the
+      # proxies in front of the edge (empty: 0, devices connect directly; 1 behind a load balancer).
+      OFFLINE_EDGE_BRIDGE_HOST: ${OFFLINE_EDGE_BRIDGE_HOST:-}
+      OFFLINE_EDGE_BRIDGE_HTTP_PORT: ${OFFLINE_EDGE_BRIDGE_HTTP_PORT:-}
+      OFFLINE_EDGE_BRIDGE_GRPC_PORT: ${OFFLINE_EDGE_BRIDGE_GRPC_PORT:-}
+      OFFLINE_EDGE_TRUSTED_HOPS: ${OFFLINE_EDGE_TRUSTED_HOPS:-}
+      OFFLINE_EDGE_TLS: ${OFFLINE_EDGE_TLS:-false}
+    volumes:
+      - ./configuration/envoy/certs:/certs:ro
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8443"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks:
+      - formsflow
+
+  # The offline worker: takes forms from the queue and saves them with the API's code
+  # (same settings as forms-flow-webapi, plus its own).
+  forms-flow-offline-worker-ee:
+    image: ${FORMS_FLOW_OFFLINE_WORKER_IMAGE:-formsflow/forms-flow-offline-worker}${IMAGE_SUFFIX}:${IMAGE_TAG:-v8.4.0}
+    container_name: forms-flow-offline-worker-ee
+    profiles: ["offline-queue"]
+    restart: always
+    depends_on:
+      forms-flow-webapi-db:
+        condition: service_started
+      forms-flow-queue-init-ee:
+        condition: service_completed_successfully
+      forms-flow-objectstore-init-ee:
+        condition: service_completed_successfully
+    environment:
+      <<: *webapi-environment
+      NATS_URL: nats://forms-flow-queue-ee:4222
+      NATS_USER: offline-worker
+      NATS_PASSWORD: ${OFFLINE_NATS_WORKER_PASSWORD:-}
+      OFFLINE_WORKER_CLIENT_ID: ${OFFLINE_WORKER_CLIENT_ID:-forms-flow-offline-worker}
+      OFFLINE_WORKER_CLIENT_SECRET: ${OFFLINE_WORKER_CLIENT_SECRET:-}
+      OFFLINE_WORKER_SIGNING_KEY: ${OFFLINE_WORKER_SIGNING_KEY:-}
+      OFFLINE_WORKER_CONCURRENCY: ${OFFLINE_WORKER_CONCURRENCY:-4}
+      OFFLINE_TRACE_ENABLED: ${OFFLINE_TRACE_ENABLED:-true}
+      OFFLINE_QUEUE_MAX_HOURS: ${OFFLINE_QUEUE_MAX_HOURS:-24}
+      OFFLINE_QUEUE_MAX_WAIT_DAYS: ${OFFLINE_QUEUE_MAX_WAIT_DAYS:-6}
+      OFFLINE_METADATA_CONCURRENCY: ${OFFLINE_METADATA_CONCURRENCY:-4}
+      OFFLINE_METADATA_MAX_HOURS: ${OFFLINE_METADATA_MAX_HOURS:-24}
+      OFFLINE_STORE_BUCKET: ${OFFLINE_STORE_BUCKET:-formsflow-offline}
+      OFFLINE_STORE_ENDPOINT_URL: http://forms-flow-objectstore-ee:9000
+      OFFLINE_STORE_REGION: us-east-1
+      OFFLINE_STORE_ACCESS_KEY: offline-worker
+      OFFLINE_STORE_SECRET_KEY: ${OFFLINE_STORE_WORKER_SECRET:-}
+      # The app link for task links and emails (the browser sends it online).
+      WEB_BASE_URL: ${PROCESS_GATEWAY_WEB_URL:-${WEBSOCKET_SECURITY_ORIGIN}}
+    networks:
+      - formsflow
+
 volumes:
   postgres:
   mongodb:
   keycloak_custom_data:
+  postgres_ai_assistant:
+  offline_nats_data:
+  offline_store_data:
 
 networks:
   formsflow:
