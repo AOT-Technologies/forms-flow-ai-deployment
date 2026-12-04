@@ -5,7 +5,7 @@ REM ============================================
 REM VERSION CONFIGURATION
 REM ============================================
 set "CE_VERSION=v8.0.0-alpha"
-set "EE_VERSION=v8.3.0"
+set "EE_VERSION=v8.3.0-alpha"
 set "FORMS_VERSION=v8.3.0"
 set "MCP_VERSION=v8.2.0"
 
@@ -160,7 +160,7 @@ if "!editionChoice!"=="2" (
     echo.
     
     REM Fixed Docker username for formsflow.ai Enterprise Edition
-    set "DOCKER_USERNAME=formsflowaidev"
+    set "DOCKER_USERNAME=formsflow"
     
     REM Check if already logged in
     set "CURRENT_USER="
