@@ -55,7 +55,17 @@ forms_flow_all() {
         if [ -f "$1/docker-compose.yml" ]; then
             echo "Stopping formsflow.ai main containers..."
             if [ -n "$COMPOSE_COMMAND" ]; then
-                $COMPOSE_COMMAND -p formsflow-ai -f "$1/docker-compose.yml" down
+                # Compose checks the required (":?") variables even for "down". A .env from an earlier
+                # release lacks some of them, so give each unset one a placeholder; "down" does not use them.
+                (
+                    for var in KEYCLOAK_BPM_CLIENT_SECRET KEYCLOAK_WEBAPI_CLIENT_SECRET KEYCLOAK_GATEWAY_CLIENT_SECRET \
+                               KEYCLOAK_MCP_CLIENT_SECRET FORMSFLOW_WEB_URL BPM_API_URL WEBSOCKET_ENCRYPT_KEY; do
+                        if [ -z "${!var:-}" ] && ! grep -q "^[[:space:]]*$var=..*" "$1/.env" 2>/dev/null; then
+                            export "$var=uninstall-placeholder"
+                        fi
+                    done
+                    $COMPOSE_COMMAND -p formsflow-ai -f "$1/docker-compose.yml" down
+                )
                 echo "✓ Main containers stopped"
             else
                 echo "⚠ Skipped: Docker Compose not available"

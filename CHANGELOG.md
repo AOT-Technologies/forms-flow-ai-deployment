@@ -20,8 +20,8 @@ images, webapi looks for a `forms-flow-webapi` client that their realm does not 
 * `WEBSOCKET_ENCRYPT_KEY` is generated per installation too (both editions). It encrypts the access token that
   goes in the BPM socket URL; with the published default, anyone who read a logged URL could recover the token.
   `init-secrets` replaces a published value, the installers keep the key of an earlier run, and
-  `docker compose` stops when it is missing. The web app of the images in this Compose file still needs it,
-  so it is still passed to the browser.
+  `docker compose` stops when it is missing. It is no longer passed to the browser
+  (`REACT_APP_WEBSOCKET_ENCRYPT_KEY` is removed): the web app does not use it.
 
 `Changed`
 

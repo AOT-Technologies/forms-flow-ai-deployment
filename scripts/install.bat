@@ -531,6 +531,7 @@ echo MCP_FORMIO_URL=http://forms-flow-forms:3001
 ) > "!DOCKER_COMPOSE_DIR!\.env"
 
 REM --- Generate the client secrets that are still empty ---
+REM The .env file holds secrets. It keeps the access rights of its folder: install into a folder only you can read.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0init-secrets.ps1" "!DOCKER_COMPOSE_DIR!\.env"
 if errorlevel 1 (
     echo ERROR: Could not generate the client secrets.
@@ -544,6 +545,9 @@ if not "!EDITION!"=="ee" (
     echo # Community Edition: the realm in its Keycloak image is not hardened yet. These override the generated values above.
     echo KEYCLOAK_BPM_CLIENT_SECRET=!LEGACY_CE_SECRET!
     echo KEYCLOAK_WEBAPI_CLIENT_SECRET=!LEGACY_CE_SECRET!
+    echo # Its realm has no forms-flow-mcp client: MCP logs in with the shared client too.
+    echo MCP_OIDC_CLIENT_ID=forms-flow-bpm
+    echo MCP_OIDC_CLIENT_SECRET=!LEGACY_CE_SECRET!
     ) >> "!DOCKER_COMPOSE_DIR!\.env"
     echo.
     echo WARNING: The Community Edition still uses a client secret that is published in the formsflow.ai

@@ -13,13 +13,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEFAULT_ENV_FILES=("$SCRIPT_DIR/../docker-compose/.env")
 # One secret per Keycloak client. Keycloak needs each of them when it imports the realm, also for a
 # service that this Compose file does not start. The KEYCLOAK_TENANT/ADMIN ones are for multi-tenant
-# installations. Last, the key that forms-flow-bpm and the web app share to encrypt the token on the socket.
+# installations. Last, the key with which forms-flow-bpm encrypts the token on the socket.
 KEYS=(KEYCLOAK_BPM_CLIENT_SECRET KEYCLOAK_WEBAPI_CLIENT_SECRET KEYCLOAK_GATEWAY_CLIENT_SECRET KEYCLOAK_MCP_CLIENT_SECRET KEYCLOAK_ADMIN_CLIENT_SECRET KEYCLOAK_TENANT_BPM_CLIENT_SECRET WEBSOCKET_ENCRYPT_KEY)
 # Values that were published in earlier releases. They are never generated and never accepted as "set".
 PUBLISHED=("e4bdbd25-1467-4f7f-b993-bc4b1944c943" "786001d6-68a8-4519-903c-bc5b5a870d68" "giert989jkwrgb@DR55" "FormsFlow.AI")
 # Keys whose published value is replaced with a new one. Nothing stored depends on them; the services that
 # share the key read it again on restart. A client secret is different: the realm must change with it.
 REPLACEABLE=(WEBSOCKET_ENCRYPT_KEY)
+# Community Edition: its realm still has one shared client with the published secret, so these keep it.
+CE_PUBLISHED_OK=(KEYCLOAK_BPM_CLIENT_SECRET KEYCLOAK_WEBAPI_CLIENT_SECRET)
 
 if [ "$#" -gt 0 ]; then FILES=("$@"); else FILES=("${DEFAULT_ENV_FILES[@]}"); fi
 
@@ -31,10 +33,45 @@ new_secret() {
   fi
 }
 
-# Prints the value of KEY in FILE (last uncommented assignment), without quotes or a trailing CR.
+# Prints the value of KEY in FILE (last uncommented assignment), without surrounding whitespace, quotes or a
+# trailing CR. Keys match case-sensitively, as in Docker Compose. init-secrets.ps1 reads the same way.
 read_value() {
   [ -f "$1" ] || return 0
-  sed -n "s/^[[:space:]]*$2=//p" "$1" | tail -n 1 | tr -d '\r' | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/"
+  sed -n "s/^[[:space:]]*$2=//p" "$1" | tail -n 1 | tr -d '\r' \
+    | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/"
+}
+
+# Sets every KEY= line of FILE to VALUE. awk takes both from the environment, so no character in the value
+# (| & \ /) is interpreted. The file is rewritten in place, which keeps its owner.
+write_value() {
+  local tmp
+  tmp="$(mktemp "$1.XXXXXX")"
+  KEY="$2" VALUE="$3" awk '
+    BEGIN { k = ENVIRON["KEY"]; v = ENVIRON["VALUE"] }
+    { line = $0; sub(/^[ \t]+/, "", line); if (index(line, k "=") == 1) print k "=" v; else print $0 }
+  ' "$1" > "$tmp" && cat "$tmp" > "$1"
+  rm -f "$tmp"
+}
+
+# The edition: EDITION from the environment, else the last EDITION= in the given files (install.bash writes it).
+edition() {
+  local f e="${EDITION:-}"
+  if [ -z "$e" ]; then
+    for f in "${FILES[@]}"; do
+      v="$(read_value "$f" EDITION)"
+      if [ -n "$v" ]; then e="$v"; fi
+    done
+  fi
+  printf '%s' "$e" | tr '[:upper:]' '[:lower:]'
+}
+
+is_ce_published_ok() {
+  local k
+  [ "$EDITION_NOW" = "ce" ] || return 1
+  for k in "${CE_PUBLISHED_OK[@]}"; do
+    if [ "$1" = "$k" ]; then return 0; fi
+  done
+  return 1
 }
 
 is_published() {
@@ -75,6 +112,7 @@ for f in "${FILES[@]}"; do
   fi
 done
 
+EDITION_NOW="$(edition)"
 status=0
 for key in "${KEYS[@]}"; do
   value=""
@@ -85,10 +123,14 @@ for key in "${KEYS[@]}"; do
       echo "$key in $f is a published default; it is replaced"
       continue
     fi
-    if is_published "$v"; then
+    if is_published "$v" && is_ce_published_ok "$key"; then
+      echo "$key in $f is the Community Edition's published secret; kept, because its realm still uses it"
+    elif is_published "$v"; then
       echo "ERROR: $key in $f is a published default. It is not safe and is left unchanged." >&2
-      echo "       New install: empty the value and run this script again." >&2
-      echo "       Existing install: rotate it with secure_realm.py (forms-flow-ai-ee, forms-flow-idm/migration/SECURE_REALM.md)." >&2
+      echo "       Compose install of this repository: Keycloak keeps its realm only in the container. Empty the" >&2
+      echo "       value, run this script again, then recreate Keycloak (docker compose up -d --force-recreate keycloak)" >&2
+      echo "       so that it imports the realm with the new secret. Users created in that Keycloak are lost." >&2
+      echo "       To keep them, rotate it with secure_realm.py (forms-flow-ai-ee, forms-flow-idm/migration/SECURE_REALM.md)." >&2
       status=1
       continue 2
     fi
@@ -107,10 +149,11 @@ for key in "${KEYS[@]}"; do
   for f in "${FILES[@]}"; do
     if ! needs_value "$f" "$key"; then continue; fi
     if grep -q "^[[:space:]]*$key=" "$f"; then
-      sed -i.bak "s|^[[:space:]]*$key=.*|$key=$value|" "$f" && rm -f "$f.bak"
+      write_value "$f" "$key" "$value"
     else
       printf '\n%s=%s\n' "$key" "$value" >> "$f"
     fi
+    chmod 600 "$f" 2>/dev/null || true   # it holds secrets now; umask 077 covers only files created here
     if [ "$generated" -eq 1 ]; then
       echo "$key: generated, written to $f"
     else

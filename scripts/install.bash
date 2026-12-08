@@ -402,6 +402,9 @@ fi
 
 # --- Create .env file ---
 echo "Creating .env file..."
+# It holds client secrets: readable by its owner only.
+(umask 077 && : > "$DOCKER_COMPOSE_DIR/.env")
+chmod 600 "$DOCKER_COMPOSE_DIR/.env" 2>/dev/null || true
 cat > "$DOCKER_COMPOSE_DIR/.env" << EOF
 # FormsFlow.ai Configuration
 # Generated on $(date)
@@ -585,6 +588,9 @@ if [ "$EDITION" != "ee" ]; then
 # Community Edition: the realm in its Keycloak image is not hardened yet. These override the generated values above.
 KEYCLOAK_BPM_CLIENT_SECRET=$LEGACY_CE_SECRET
 KEYCLOAK_WEBAPI_CLIENT_SECRET=$LEGACY_CE_SECRET
+# Its realm has no forms-flow-mcp client: MCP logs in with the shared client too.
+MCP_OIDC_CLIENT_ID=forms-flow-bpm
+MCP_OIDC_CLIENT_SECRET=$LEGACY_CE_SECRET
 EOF
     echo ""
     echo "WARNING: The Community Edition still uses a client secret that is published in the formsflow.ai"
