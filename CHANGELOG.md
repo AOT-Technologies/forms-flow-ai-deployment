@@ -20,12 +20,13 @@ images, webapi looks for a `forms-flow-webapi` client that their realm does not 
 * `WEBSOCKET_ENCRYPT_KEY` is generated per installation too (both editions). It encrypts the access token that
   goes in the BPM socket URL; with the published default, anyone who read a logged URL could recover the token.
   `init-secrets` replaces a published value, the installers keep the key of an earlier run, and
-  `docker compose` stops when it is missing. It is no longer passed to the browser
+  `forms-flow-bpm` does not start when it is missing. It is no longer passed to the browser
   (`REACT_APP_WEBSOCKET_ENCRYPT_KEY` is removed): the web app does not use it.
 
 `Changed`
 
-* No client secret has a default any more. `docker compose` stops with a message when one is missing.
+* No client secret has a default any more. Keycloak and the services refuse to start when one is missing.
+  `docker compose` passes a missing one on empty and does not stop, so `docker compose down` always works.
 * webapi logs in as `forms-flow-webapi` and MCP as `forms-flow-mcp`; `forms-flow-bpm` is used by Camunda only.
 * Keycloak takes the redirect URIs of the login clients from `FORMSFLOW_WEB_URL`, `FORMSFLOW_BPM_URL` and
   `FORMSFLOW_ANALYTICS_URL`. Open the web app at the address in `FORMSFLOW_WEB_URL`: a login that starts from

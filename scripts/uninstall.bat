@@ -38,14 +38,7 @@ EXIT /B %ERRORLEVEL%
 :forms-flow-all
 
     if exist %~1 (
-        REM Compose checks the required variables even for "down". A .env from an earlier release lacks some
-        REM of them, so each unset one gets a placeholder here; "down" does not use them.
-        setlocal
-        for %%V in (KEYCLOAK_BPM_CLIENT_SECRET KEYCLOAK_WEBAPI_CLIENT_SECRET KEYCLOAK_GATEWAY_CLIENT_SECRET KEYCLOAK_MCP_CLIENT_SECRET FORMSFLOW_WEB_URL BPM_API_URL WEBSOCKET_ENCRYPT_KEY) do (
-            if not defined %%V findstr /r /c:"^%%V=..*" "%~1\.env" >nul 2>&1 || set "%%V=uninstall-placeholder"
-        )
         docker-compose -p formsflow-ai -f %~1\docker-compose.yml down
-        endlocal
 	)
     EXIT /B 0
 
