@@ -4,10 +4,15 @@ setlocal EnableDelayedExpansion
 REM ============================================
 REM VERSION CONFIGURATION
 REM ============================================
-set "CE_VERSION=v8.0.0-alpha"
-set "EE_VERSION=v8.3.0"
-set "FORMS_VERSION=v8.3.0"
-set "MCP_VERSION=v8.2.0"
+set "CE_VERSION=v7.3.1"
+set "EE_VERSION=v8.4.0"
+set "FORMS_VERSION=v8.4.0"
+set "MCP_VERSION=v8.4.0"
+REM Analytics (Redash) image per edition (Enterprise Edition uses formsflow/redash-ee from v8.4.0)
+set "CE_REDASH_IMAGE=formsflow/redash"
+set "CE_REDASH_TAG=24.04.0"
+set "EE_REDASH_IMAGE=formsflow/redash-ee"
+set "EE_REDASH_TAG=v8.4.0"
 
 REM Docker registry configuration
 set "DOCKER_REGISTRY=docker.io"
@@ -160,7 +165,7 @@ if "!editionChoice!"=="2" (
     echo.
     
     REM Fixed Docker username for formsflow.ai Enterprise Edition
-    set "DOCKER_USERNAME=formsflowaidev"
+    set "DOCKER_USERNAME=formsflow"
     
     REM Check if already logged in
     set "CURRENT_USER="
@@ -275,8 +280,14 @@ if not defined COMPOSE_FILE (
 )
 
 REM --- Set Documents API tag and Chrome driver path based on architecture ---
+REM Enterprise Edition (v8.4.0+) publishes one multi-arch documents image under the version tag;
+REM the separate VERSION-arm64 tag is only used by the Community Edition.
 if "!ARCH!"=="arm64" (
-    set "DOCUMENTS_API_TAG=!IMAGE_TAG!-arm64"
+    if "!EDITION!"=="ee" (
+        set "DOCUMENTS_API_TAG=!IMAGE_TAG!"
+    ) else (
+        set "DOCUMENTS_API_TAG=!IMAGE_TAG!-arm64"
+    )
     set "CHROME_DRIVER_PATH=/usr/bin/chromedriver"
 ) else (
     set "DOCUMENTS_API_TAG=!IMAGE_TAG!"
@@ -322,11 +333,25 @@ if /i "!confirmInstall!" neq "y" (
 )
 
 REM --- Set image names based on edition ---
+REM Form Governance is off when unset (v8.4.0+); keep it available for the Enterprise Edition
 if "!EDITION!"=="ee" (
     set "IMAGE_SUFFIX=-ee"
+    set "REDASH_IMAGE=!EE_REDASH_IMAGE!"
+    set "REDASH_TAG=!EE_REDASH_TAG!"
+    set "ENABLE_FORM_GOVERNANCE=true"
 ) else (
     set "IMAGE_SUFFIX="
+    set "REDASH_IMAGE=!CE_REDASH_IMAGE!"
+    set "REDASH_TAG=!CE_REDASH_TAG!"
+    set "ENABLE_FORM_GOVERNANCE=false"
 )
+
+REM --- Generate the websocket encryption key ---
+REM Shared by forms-flow-web, forms-flow-bpm and forms-flow-process-gateway. The compose file
+REM has no built-in value (v8.4.0+), so every install gets its own random key.
+set "WEBSOCKET_ENCRYPT_KEY="
+for /f "usebackq delims=" %%K in (`powershell -NoProfile -Command "[guid]::NewGuid().ToString('N')"`) do set "WEBSOCKET_ENCRYPT_KEY=%%K"
+if not defined WEBSOCKET_ENCRYPT_KEY set "WEBSOCKET_ENCRYPT_KEY=!RANDOM!!RANDOM!!RANDOM!!RANDOM!!RANDOM!!RANDOM!"
 
 REM --- Set microfrontend URLs based on edition ---
 if "!EDITION!"=="ee" (
@@ -367,15 +392,17 @@ echo IMAGE_TAG=!IMAGE_TAG!
 echo FORMS_TAG=!FORMS_VERSION!
 echo DOCUMENTS_API_TAG=!DOCUMENTS_API_TAG!
 echo MCP_TAG=!MCP_VERSION!
+echo REDASH_IMAGE=!REDASH_IMAGE!
+echo REDASH_TAG=!REDASH_TAG!
 echo.
 echo # Microfrontend URLs ^(Commented out by default - uncomment in docker-compose if needed^)
-echo MF_FORMSFLOW_WEB_URL=https://forms-flow-microfrontends.aot-technologies.com/!MF_WEB_PATH!@v8.3.0/forms-flow-web.gz.js
-echo MF_FORMSFLOW_NAV_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-nav@v8.3.0/forms-flow-nav.gz.js
-echo MF_FORMSFLOW_SERVICE_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-service@v8.3.0/forms-flow-service.gz.js
-echo MF_FORMSFLOW_COMPONENTS_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-components@v8.3.0/forms-flow-components.gz.js
-echo MF_FORMSFLOW_ADMIN_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-admin@v8.3.0/forms-flow-admin.gz.js
-echo MF_FORMSFLOW_REVIEW_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-review@v8.3.0/forms-flow-review.gz.js
-echo MF_FORMSFLOW_SUBMISSIONS_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-submissions@v8.3.0/forms-flow-submissions.gz.js
+echo MF_FORMSFLOW_WEB_URL=https://forms-flow-microfrontends.aot-technologies.com/!MF_WEB_PATH!@v8.4.0/forms-flow-web.gz.js
+echo MF_FORMSFLOW_NAV_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-nav@v8.4.0/forms-flow-nav.gz.js
+echo MF_FORMSFLOW_SERVICE_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-service@v8.4.0/forms-flow-service.gz.js
+echo MF_FORMSFLOW_COMPONENTS_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-components@v8.4.0/forms-flow-components.gz.js
+echo MF_FORMSFLOW_ADMIN_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-admin@v8.4.0/forms-flow-admin.gz.js
+echo MF_FORMSFLOW_REVIEW_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-review@v8.4.0/forms-flow-review.gz.js
+echo MF_FORMSFLOW_SUBMISSIONS_URL=https://forms-flow-microfrontends.aot-technologies.com/forms-flow-submissions@v8.4.0/forms-flow-submissions.gz.js
 echo.
 echo # Database Configuration
 echo KEYCLOAK_JDBC_DB=keycloak
@@ -427,7 +454,7 @@ echo LANGUAGE=en
 echo NODE_ENV=production
 echo.
 echo # Security
-echo WEBSOCKET_ENCRYPT_KEY=giert989jkwrgb@DR55
+echo WEBSOCKET_ENCRYPT_KEY=!WEBSOCKET_ENCRYPT_KEY!
 echo FORMIO_JWT_SECRET=---- change me now ---
 echo FORM_EMBED_JWT_SECRET=f6a69a42-7f8a-11ed-a1eb-0242ac120002
 echo.
@@ -447,11 +474,44 @@ echo ENABLE_DASHBOARDS_MODULE=true
 echo ENABLE_PROCESSES_MODULE=true
 echo ENABLE_APPLICATIONS_MODULE=true
 echo ENABLE_APPLICATIONS_ACCESS_PERMISSION_CHECK=false
+echo ENABLE_FORM_GOVERNANCE=!ENABLE_FORM_GOVERNANCE!
 echo.
 echo # AI Configuration
+echo # AI builder base URL, create or edit forms and workflows with AI: forms-flow-webapi /conversations API. Needs OPENAI_API_KEY below.
+echo CHATBOT_URL=http://!ip_add!:5001/conversations
 echo AI_FORM_GENERATION_LIMIT_TRIAL=10
 echo AI_FORM_GENERATION_LIMIT_PAID=100
 echo AI_BUILDER_QUOTA_TIMEZONE=America/Toronto
+echo.
+echo # AI Submission Assistant ^(Enterprise Edition^)
+echo # To turn it on: set SUBMISSION_AI_ASSISTANT_ENABLED=true, OPENAI_API_KEY and an S3 bucket,
+echo # then recreate forms-flow-web and forms-flow-ai-assistant.
+echo SUBMISSION_AI_ASSISTANT_ENABLED=false
+echo AI_ASSISTANT_URL=http://!ip_add!:5007
+echo AI_PRIVACY_NOTICE_LEN=300
+echo OPENAI_API_KEY=
+echo AI_ASSISTANT_DB_USER=postgres
+echo AI_ASSISTANT_DB_PASSWORD=changeme
+echo AI_ASSISTANT_DB_NAME=aiassistant
+echo AI_ASSISTANT_S3_BUCKET=ai-assistant
+echo AI_ASSISTANT_S3_REGION=us-east-1
+echo.
+echo # App Branding - logo storage ^(Enterprise Edition^)
+echo # Logo upload needs ASSETS_S3_BUCKET and ASSETS_S3_PUBLIC_BASE_URL; display name and button shape work without them.
+echo ASSETS_S3_BUCKET=
+echo ASSETS_S3_REGION=us-east-1
+echo ASSETS_S3_ENDPOINT_URL=
+echo ASSETS_S3_PUBLIC_BASE_URL=
+echo.
+echo # Offline Form Submission ^(Enterprise Edition^)
+echo # Off by default. The server queue runs only with: docker compose --profile offline-queue
+echo # ^(see the "Offline Submission" section of sample.env for the required keys^).
+echo OFFLINE_ENABLED=false
+echo OFFLINE_AUTO_SYNC_ENABLED=false
+echo OFFLINE_BUNDLES_ENABLED=false
+echo OFFLINE_SUPPORT_EMAIL=support@formsflow.ai
+echo OFFLINE_EDGE_URL=
+echo CAMUNDA_BPM_HISTORY_LEVEL=none
 echo.
 echo # Formio Configuration
 echo FORMIO_ROOT_EMAIL=admin@example.com
@@ -482,6 +542,8 @@ echo CONFIGURE_LOGS=true
 echo API_LOG_ROTATION_WHEN=d
 echo API_LOG_ROTATION_INTERVAL=1
 echo API_LOG_BACKUP_COUNT=7
+echo # Structured logging: json ^(default^) or console for readable text
+echo LOG_FORMAT=json
 echo DATE_FORMAT=DD-MM-YY
 echo TIME_FORMAT=hh:mm:ss A
 echo USER_NAME_DISPLAY_CLAIM=preferred_username
@@ -498,12 +560,14 @@ echo MCP_HOST_PORT=5050
 echo MCP_FORWARDED_ALLOW_IPS=*
 echo MCP_FORMSFLOW_API_URL=http://forms-flow-webapi:5000
 echo MCP_API_TIMEOUT=30
-echo MCP_OIDC_BASE_URL=http://localhost:5050/mcp-protocol
-echo MCP_OIDC_ISSUER_URL=http://localhost:5050/mcp-protocol
+echo MCP_OIDC_BASE_URL=http://localhost:5050
+echo MCP_OIDC_ISSUER_URL=http://localhost:5050
 echo MCP_OIDC_REDIRECT_PATH=/oauth/callback
 echo MCP_OIDC_SCOPES=openid
 echo MCP_OIDC_VERIFY_ID_TOKEN=true
 echo MCP_OIDC_REQUIRE_CONSENT=false
+echo MCP_TOKEN_AUDIENCE=forms-flow-bpm,forms-flow-web
+echo MCP_RATE_LIMIT_PER_MINUTE=30
 echo MCP_FORMIO_URL=http://forms-flow-forms:3001
 echo MCP_GRAPHQL_API_URL=http://forms-flow-data-layer:8000/queries
 echo MCP_FORMSFLOW_PUBLIC_BASE_URL=http://!ip_add!:3000
@@ -556,7 +620,7 @@ echo ***********************************************
 echo Starting core services...
 set "SERVICES_TO_START=keycloak keycloak-db keycloak-customizations forms-flow-forms-db forms-flow-webapi forms-flow-webapi-db forms-flow-bpm forms-flow-bpm-db forms-flow-forms forms-flow-documents-api forms-flow-data-layer forms-flow-web redis"
 if "!EDITION!"=="ee" (
-    set "SERVICES_TO_START=!SERVICES_TO_START! forms-flow-mcp forms-flow-process-gateway"
+    set "SERVICES_TO_START=!SERVICES_TO_START! forms-flow-mcp forms-flow-process-gateway forms-flow-ai-assistant-db forms-flow-ai-assistant"
 )
 call !COMPOSE_COMMAND! -p formsflow-ai -f "!COMPOSE_FILE!" up -d !SERVICES_TO_START!
 if errorlevel 1 (
@@ -588,14 +652,16 @@ echo   - BPM:           http://!ip_add!:8000
 if "!EDITION!"=="ee" (
     echo   - Process Gateway: http://!ip_add!:8500
     echo   - MCP Server:    http://!ip_add!:5050
+    echo   - AI Assistant:  http://!ip_add!:5007 ^(off until SUBMISSION_AI_ASSISTANT_ENABLED=true and OPENAI_API_KEY are set^)
 )
 if "!analytics!"=="1" (
     echo   - Analytics:     http://!ip_add!:7001
 )
 echo.
-echo Default credentials:
-echo   - Username: admin
+echo Default credentials ^(formsflow.ai^):
+echo   - Username: formsflow-admin
 echo   - Password: changeme
+echo Keycloak admin console: admin / changeme
 echo.
 echo Edition installed: !EDITION! ^(!ARCH!^)
 echo Version: !IMAGE_TAG!

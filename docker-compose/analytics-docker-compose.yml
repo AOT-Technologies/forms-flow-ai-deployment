@@ -1,7 +1,9 @@
 # Author: Gurumoorthy Mohan, Kurian Benoy
 
 x-redash-service: &redash-service
-  image: formsflow/redash:24.04.0
+  # Enterprise Edition (v8.4.0+): formsflow/redash-ee:v8.4.0 (set by the install scripts).
+  # Community Edition: formsflow/redash:24.04.0
+  image: ${REDASH_IMAGE:-formsflow/redash}:${REDASH_TAG:-24.04.0}
   depends_on:
     - postgres
     - redis
@@ -52,7 +54,7 @@ services:
       - formsflow
 
   redis:
-    image: redis:alpine
+    image: redis:7.2.16-alpine
     restart: always
     networks:
       - formsflow
