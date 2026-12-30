@@ -39,7 +39,8 @@ EXIT /B %ERRORLEVEL%
 :forms-flow-all
 
     if exist %~1 (
-        docker-compose -p formsflow-ai -f %~1\docker-compose.yml down
+        REM Include the offline-queue profile so its containers are removed too, if started
+        docker-compose -p formsflow-ai -f %~1\docker-compose.yml --profile offline-queue down
 	)
     EXIT /B 0
 

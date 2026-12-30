@@ -1,0 +1,4 @@
+# Local certificates for the offline edge: never committed.
+*
+!.gitignore
+!README.md
